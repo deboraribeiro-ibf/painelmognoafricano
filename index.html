@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preço de referência do mogno africano</title>
+<meta name="description" content="Preços internacionais de referência do mogno africano em tora, madeira serrada e lâmina, publicados pelo ITTO a cada duas semanas.">
+<meta name="theme-color" content="#0c3733">
+<link rel="stylesheet" href="css/painel.css">
+</head>
+<body>
+<header>
+  <img id="logo" alt="IBF" hidden>
+  <div class="titulo">
+    <h1>Preço de referência do mogno africano</h1>
+    <p id="edicao"></p>
+  </div>
+  <div class="modos" role="radiogroup" aria-label="Forma de ver os preços" id="modos">
+    <button type="button" role="radio" data-modo="raiz">Raiz</button>
+    <button type="button" role="radio" data-modo="barras">Barras</button>
+    <button type="button" role="radio" data-modo="linhas">Linhas</button>
+  </div>
+</header>
+
+<main id="palco">
+  <svg id="cena" role="group" aria-label="Preços por produto">
+    <g id="raizes" aria-hidden="true"></g>
+    <g id="tronco" aria-hidden="true"></g>
+    <g id="eixos" aria-hidden="true"></g>
+    <g id="marcas"></g>
+  </svg>
+  <button type="button" id="fob" class="termo">Euros por m³, FOB</button>
+  <p id="dica" aria-hidden="true"></p>
+  <div id="cartao" role="status" hidden></div>
+</main>
+
+<section id="reais" aria-label="Conversão em reais">
+  <p id="reais-texto" role="status"></p>
+  <button type="button" id="ver-reais">Ver em reais</button>
+</section>
+
+<footer>Referência internacional de mercado, publicada a cada duas semanas. Não é cotação da operação do IBF.</footer>
+
+<div id="tabela" class="so-leitor"></div>
+
+<dialog id="janela" aria-labelledby="janela-titulo">
+  <form id="cadastro" novalidate>
+    <h2 id="janela-titulo">Ver os preços em reais</h2>
+    <p id="teste" hidden></p>
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" autocomplete="name" required>
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+    <label for="telefone">Telefone com DDD</label>
+    <input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" required>
+    <p id="erro" role="alert"></p>
+    <p id="privacidade"></p>
+    <div class="acoes">
+      <button type="button" id="fechar">Voltar</button>
+      <button type="submit" id="enviar">Ver em reais</button>
+    </div>
+  </form>
+</dialog>
+
+<noscript>Ative o JavaScript para ver os preços.</noscript>
+<script src="config.js"></script>
+<script src="dados.js"></script>
+<script src="js/painel.js"></script>
+</body>
+</html>
