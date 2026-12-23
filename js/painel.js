@@ -38,6 +38,8 @@ const CHAVE = 'painel-mogno-cadastro';
 const form = CFG.formulario || {};
 let livre = modoApp;
 try { if (localStorage.getItem(CHAVE) === '1') livre = true; } catch (e) { /* armazenamento bloqueado */ }
+// Em modo de teste, a liberação vale só enquanto a aba estiver aberta.
+try { if (!form.endpoint && sessionStorage.getItem(CHAVE) === 'teste') livre = true; } catch (e) { /* armazenamento bloqueado */ }
 
 function rastrear(evento, dados) {
   if (modoApp || !CFG.gtm) return;
@@ -761,6 +763,8 @@ cadastro.addEventListener('submit', async e => {
       return;
     } finally { $('enviar').disabled = false; }
     rastrear('painel_formulario_enviado');
+  } else {
+    try { sessionStorage.setItem(CHAVE, 'teste'); } catch (x) { /* armazenamento bloqueado */ }
   }
   livre = true;
   cadastro.reset();

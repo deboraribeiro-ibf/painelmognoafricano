@@ -37,7 +37,7 @@ O parâmetro não é uma trava de segurança: quem conhecer o endereço vê os v
 
 ## Formulário
 
-Com `endpoint` vazio, o formulário fica em teste e não envia nada. Preenchido, envia um POST (`multipart/form-data`) com `nome`, `email` e `telefone`. O serviço precisa responder com status 2xx e aceitar chamadas do domínio da página (CORS). O navegador guarda só o fato de que houve cadastro.
+Com `endpoint` vazio, o formulário fica em teste e não envia nada; os reais ficam liberados só enquanto a aba estiver aberta. Preenchido, envia um POST (`multipart/form-data`) com `nome`, `email` e `telefone`. O serviço precisa responder com status 2xx e aceitar chamadas do domínio da página (CORS). O navegador guarda só o fato de que houve cadastro.
 
 ## Página do mercado
 
