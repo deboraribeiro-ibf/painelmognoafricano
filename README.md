@@ -7,7 +7,8 @@ Página única em HTML, CSS e JavaScript puros. Mostra os preços de referência
 | Arquivo | Para quê |
 |---|---|
 | `dados.js` | Preços de cada edição do ITTO. É o único arquivo a mudar a cada quinzena. |
-| `config.js` | Câmbio, logo, formulário, GTM e parâmetro do app. |
+| `cambio.js` | Câmbio do dia, atualizado por rotina. |
+| `config.js` | Logo, formulário, GTM e parâmetro do app. |
 | `css/painel.css` | Cores e fonte, no bloco `:root`. |
 | `index.html`, `js/painel.js` | Estrutura e funcionamento. |
 
@@ -19,9 +20,13 @@ Página única em HTML, CSS e JavaScript puros. Mostra os preços de referência
 
 A edição de número mais alto aparece como atual. O modo Linhas some quando há uma só edição.
 
-## Atualizar o câmbio
+## Câmbio
 
-Em `config.js`, troque `euroEmReais` e `data` juntos. O valor inicial é a PTAX de venda do euro no Banco Central.
+O arquivo `cambio.js` é atualizado pela rotina "Atualizar câmbio" (aba Actions), de segunda a sexta, no meio da tarde. Ela busca a cotação de venda do euro na série 21619 do Banco Central, grava valor e data e pede ao GitHub Pages para publicar.
+
+- Se a busca falhar ou o valor variar mais de 10% de uma vez, nada muda e a rotina aparece com erro em Actions. O painel segue com o último valor e a data dele.
+- Para rodar na hora: Actions, "Atualizar câmbio", Run workflow.
+- Para tirar a conversão do ar: desative a rotina em Actions e troque `euroEmReais` por `null`. O painel mostra "Em atualização".
 
 ## Modos de acesso
 

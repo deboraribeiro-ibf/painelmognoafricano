@@ -25,7 +25,7 @@ const valido = v => typeof v === 'number' && isFinite(v) && v > 0;
 const preco = (p, e = atual) => valido(e.precos[p.id]) ? e.precos[p.id] : null;
 const maior = Math.max(1, ...produtos.map(p => preco(p) || 0));
 
-const cambio = CFG.cambio || {};
+const cambio = window.PAINEL_CAMBIO || {};
 const temCambio = valido(cambio.euroEmReais) && !!cambio.data;
 const num = v => Math.round(v).toLocaleString('pt-BR');
 const euros = v => v === null ? FALTA : '€ ' + num(v);

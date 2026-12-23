@@ -1,13 +1,5 @@
 /* Configuração do painel. Preencha entre aspas; o que ficar vazio fica desligado. */
 window.PAINEL_CONFIG = {
-  // Câmbio usado na conversão. Atualize valor e data juntos.
-  // Para tirar a conversão do ar, use euroEmReais: null (o painel mostra "Em atualização").
-  cambio: {
-    euroEmReais: 6.0622,
-    data: "22/12/2026",
-    fonte: "PTAX venda, Banco Central"
-  },
-
   // Nova identidade, no topo: integral em telas largas, símbolo nas demais.
   logo: "imagens/ibf-integral.svg",
   logoSimbolo: "imagens/ibf-simbolo.svg",

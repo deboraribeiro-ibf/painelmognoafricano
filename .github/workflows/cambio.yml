@@ -1,0 +1,41 @@
+name: Atualizar câmbio
+
+on:
+  schedule:
+    # Segunda a sexta, 14h23 e 17h23 em Brasília. A segunda rodada cobre atrasos.
+    - cron: '23 17,20 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: cambio
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar a cotação no Banco Central
+        run: node .github/scripts/atualizar-cambio.mjs
+      - name: Gravar e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- cambio.js; then
+            echo "Sem cotação nova."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Atualiza o câmbio" -- cambio.js
+          git push
+          # Commits feitos por rotina não publicam o Pages sozinhos.
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          else
+            echo "::warning::GitHub Pages ainda não está ativado."
+          fi
