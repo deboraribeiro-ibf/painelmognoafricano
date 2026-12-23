@@ -37,7 +37,13 @@ O parâmetro não é uma trava de segurança: quem conhecer o endereço vê os v
 
 ## Formulário
 
-Com `endpoint` vazio, o formulário fica em teste e não envia nada; os reais ficam liberados só enquanto a aba estiver aberta. Preenchido, envia um POST (`multipart/form-data`) com `nome`, `email` e `telefone`. O serviço precisa responder com status 2xx e aceitar chamadas do domínio da página (CORS). O navegador guarda só o fato de que houve cadastro.
+O cadastro usa o formulário do RD Station, definido em `formulario.rd`, no `config.js`. Ele só é carregado quando a pessoa clica em "Ver em reais", e nunca no modo app.
+
+No RD, o formulário precisa redirecionar para o endereço do painel terminado em `#cadastro-ok`, com a mensagem de agradecimento desligada. É esse retorno que abre os valores em reais, sem recarregar a página. Sem o redirecionamento, o contato chega ao RD, mas os reais não abrem.
+
+O navegador guarda só o fato de que houve cadastro.
+
+Com `rd.id` vazio, vale o formulário próprio: envia um POST (`multipart/form-data`) com `nome`, `email` e `telefone` para `endpoint`. Sem `endpoint`, ele fica em teste, não envia nada, e os reais ficam liberados só enquanto a aba estiver aberta.
 
 ## Página do mercado
 

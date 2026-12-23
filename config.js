@@ -7,6 +7,15 @@ window.PAINEL_CONFIG = {
   logoRodape: "imagens/logo-ibf-reduzida.png",
 
   formulario: {
+    // Formulário do RD Station. Com o id preenchido, ele substitui o formulário próprio.
+    // No RD, em "ações do formulário", redirecione para o endereço do painel com #cadastro-ok no final
+    // e deixe a mensagem de agradecimento desligada.
+    rd: {
+      id: "painel-mogno-africano-0aae570448d8f7ce9030",
+      codigo: "UA-8937815-4"
+    },
+
+    // Usados só quando o RD estiver vazio.
     // Endereço que recebe o cadastro (POST com os campos nome, email e telefone).
     // Vazio = modo de teste: abre os valores em reais, mas não envia nem guarda nada.
     endpoint: "",

@@ -36,10 +36,11 @@ const app = CFG.app || {};
 const modoApp = !!app.parametro && new URLSearchParams(location.search).get(app.parametro) === app.valor;
 const CHAVE = 'painel-mogno-cadastro';
 const form = CFG.formulario || {};
+const rd = form.rd || {};
 let livre = modoApp;
 try { if (localStorage.getItem(CHAVE) === '1') livre = true; } catch (e) { /* armazenamento bloqueado */ }
 // Em modo de teste, a liberação vale só enquanto a aba estiver aberta.
-try { if (!form.endpoint && sessionStorage.getItem(CHAVE) === 'teste') livre = true; } catch (e) { /* armazenamento bloqueado */ }
+try { if (!form.endpoint && !rd.id && sessionStorage.getItem(CHAVE) === 'teste') livre = true; } catch (e) { /* armazenamento bloqueado */ }
 
 function rastrear(evento, dados) {
   if (modoApp || !CFG.gtm) return;
@@ -733,8 +734,74 @@ if (!form.endpoint) {
   $('teste').hidden = false;
   $('teste').textContent = 'Formulário em teste: os dados digitados não são enviados nem guardados.';
 }
+function liberar() {
+  livre = true;
+  if (janela.open) janela.close();
+  pintarReais();
+  medir();
+  if (!$('ir-mercado').hidden) $('ir-mercado').focus({ preventScroll: true });
+}
+// Guarda só a informação de que houve cadastro, nunca os dados pessoais.
+function lembrarCadastro() {
+  try { localStorage.setItem(CHAVE, '1'); } catch (x) { /* armazenamento bloqueado */ }
+}
+
+/* ---------- Formulário do RD Station ---------- */
+const RD_SCRIPT = 'https://d335luupugsy2.cloudfront.net/js/rdstation-forms/stable/rdstation-forms.min.js';
+let rdEstado = '';
+function montarRd() {
+  // Só carrega quando a pessoa pede para ver em reais.
+  if (rdEstado) return;
+  rdEstado = 'carregando';
+  const area = $('rd-formulario'), aviso = $('rd-aviso');
+  aviso.textContent = 'Carregando o formulário…';
+  area.replaceChildren();
+  const alvo = html('div');
+  alvo.id = rd.id;
+  area.append(alvo);
+  const falhou = () => {
+    if (rdEstado !== 'carregando') return;
+    rdEstado = '';
+    olho.disconnect();
+    aviso.textContent = 'O formulário não carregou. Verifique a conexão ou o bloqueador de anúncios, feche e tente de novo.';
+  };
+  const olho = new MutationObserver(() => {
+    if (!alvo.querySelector('form')) return;
+    rdEstado = 'pronto';
+    aviso.textContent = '';
+    olho.disconnect();
+    clearTimeout(prazo);
+  });
+  olho.observe(alvo, { childList: true, subtree: true });
+  const prazo = setTimeout(falhou, 12000);
+  const criar = () => { try { new window.RDStationForms(rd.id, rd.codigo).createForm(); } catch (x) { falhou(); } };
+  if (window.RDStationForms) return criar();
+  const s = document.createElement('script');
+  s.src = RD_SCRIPT;
+  s.onload = criar;
+  s.onerror = () => { clearTimeout(prazo); falhou(); };
+  document.head.append(s);
+}
+// O RD devolve a pessoa para #cadastro-ok depois do envio. Na mesma página, isso não recarrega nada.
+function conferirRetorno() {
+  if (location.hash !== '#cadastro-ok') return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!rd.id || livre) return;
+  lembrarCadastro();
+  rastrear('painel_formulario_enviado');
+  liberar();
+}
+if (rd.id) {
+  cadastro.hidden = true;
+  $('rd').hidden = false;
+  janela.setAttribute('aria-labelledby', 'rd-titulo');
+  $('rd-fechar').addEventListener('click', () => janela.close());
+  window.addEventListener('hashchange', conferirRetorno);
+}
+
 $('ver-reais').addEventListener('click', () => {
   rastrear('painel_clique_ver_reais');
+  if (rd.id) montarRd();
   janela.showModal();
   rastrear('painel_formulario_aberto');
 });
@@ -756,8 +823,7 @@ cadastro.addEventListener('submit', async e => {
     try {
       const r = await fetch(form.endpoint, { method: 'POST', body: new FormData(cadastro), headers: { Accept: 'application/json' } });
       if (!r.ok) throw new Error(r.status);
-      // Guarda só a informação de que houve cadastro, nunca os dados pessoais.
-      try { localStorage.setItem(CHAVE, '1'); } catch (x) { /* armazenamento bloqueado */ }
+      lembrarCadastro();
     } catch (x) {
       erro.textContent = 'O cadastro não foi enviado. Verifique a conexão e tente de novo.';
       return;
@@ -766,12 +832,8 @@ cadastro.addEventListener('submit', async e => {
   } else {
     try { sessionStorage.setItem(CHAVE, 'teste'); } catch (x) { /* armazenamento bloqueado */ }
   }
-  livre = true;
   cadastro.reset();
-  janela.close();
-  pintarReais();
-  medir();
-  if (!$('ir-mercado').hidden) $('ir-mercado').focus({ preventScroll: true });
+  liberar();
 });
 
 /* ---------- Início ---------- */
@@ -787,4 +849,5 @@ marcarModo();
 if (calmo.matches) intro = 1; else gTronco.classList.add('crescer');
 new ResizeObserver(medir).observe(palco);
 if (document.fonts) document.fonts.ready.then(medir);
+conferirRetorno();
 })();
