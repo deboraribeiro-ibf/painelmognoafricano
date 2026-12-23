@@ -768,7 +768,7 @@ function montarRd() {
   const olho = new MutationObserver(() => {
     if (!alvo.querySelector('form')) return;
     // O botão repete o que a pessoa clicou, e o alerta de agradecimento do RD não interrompe o retorno.
-    const botao = alvo.querySelector('[type=submit]'), obrigado = alvo.querySelector('[name=thankyou_message]');
+    const botao = alvo.querySelector('.bricks-form__submit button'), obrigado = alvo.querySelector('[name=thankyou_message]');
     if (botao) botao.textContent = 'Ver em reais';
     if (obrigado) obrigado.value = '';
     rdEstado = 'pronto';
@@ -801,6 +801,10 @@ if (rd.id) {
   janela.setAttribute('aria-labelledby', 'rd-titulo');
   $('rd-fechar').addEventListener('click', () => janela.close());
   window.addEventListener('hashchange', conferirRetorno);
+  // A lista de países do RD nasce no fim da página, atrás da janela. Aqui ela vem para dentro.
+  new MutationObserver(() => {
+    if (janela.open) document.querySelectorAll('body>#select2-drop-mask,body>.select2-drop').forEach(e => janela.append(e));
+  }).observe(document.body, { childList: true });
 }
 
 $('ver-reais').addEventListener('click', () => {

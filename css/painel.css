@@ -97,10 +97,19 @@ dialog::backdrop{background:#0c3733cc}
 #rd-fechar{align-self:center}
 /* Aproxima o formulário do RD do visual do painel, sem depender do editor do RD. */
 #rd-formulario *{font-family:var(--fonte)!important;box-sizing:border-box}
-#rd-formulario section,#rd-formulario form{width:100%!important;max-width:none!important;margin:0!important;padding-inline:0!important;background:none!important}
-#rd-formulario label{color:var(--verde)!important;font-size:14px!important;font-weight:600!important}
-#rd-formulario input:not([type=checkbox],[type=radio],[type=hidden]),#rd-formulario select{min-height:46px!important;font-size:16px!important;border-radius:6px!important}
-#rd-formulario .bricks-form__submit button{width:100%!important;min-height:46px!important;border:0!important;border-radius:99px!important;background:var(--lima)!important;color:var(--verde)!important;font-size:15px!important;font-weight:700!important}
+#rd-formulario :is(.bricks--section,.bricks--row,.bricks--column,.bricks--column>div,.bricks--component,.bricks-form__fieldset){background:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;width:100%!important;max-width:none!important;min-height:0!important}
+#rd-formulario .bricks--row:not(:has(form,.rd-text)){display:none!important}
+#rd-formulario .bricks-form__field{padding:0!important;margin:10px 0 0!important;width:100%!important}
+#rd-formulario .bricks-form__label{margin:0 0 4px!important;padding:0!important;color:var(--verde)!important;font-size:14px!important;font-weight:600!important}
+#rd-formulario .bricks-form__input{min-height:46px!important;font-size:16px!important;border-radius:6px!important}
+#rd-formulario .phone-country .select2-choice{display:flex!important;align-items:center!important;min-height:46px!important;max-height:none!important;border:1px solid #c4c8c5!important;border-right:0!important;border-radius:6px 0 0 6px!important;background:#fff!important}
+#rd-formulario .phone{border-radius:0 6px 6px 0!important}
+#janela>.select2-drop{position:fixed!important;font-family:var(--fonte)}
+#rd-formulario .bricks-form__submit{padding:0!important;margin:18px 0 0!important}
+#rd-formulario .bricks-form__submit button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:48px!important;padding:0 20px!important;border:0!important;border-radius:99px!important;background:var(--lima)!important;color:var(--verde)!important;font-size:15px!important;font-weight:700!important;line-height:1.2!important}
+#rd-formulario .bricks-form__submit button.hide{display:none!important}
+#rd-formulario .rd-text{margin-top:12px!important}
+#rd-formulario .rd-text,#rd-formulario .rd-text *{color:var(--cinza)!important;font-size:12px!important;font-weight:400!important;line-height:1.4!important}
 #fechar,#rd-fechar{border:0;background:none;min-height:44px;padding:0 16px;font-weight:600;color:var(--verde)}
 
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
