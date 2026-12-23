@@ -14,6 +14,14 @@ window.PAINEL_CONFIG = {
     linkPrivacidade: ""   // endereço da política completa
   },
 
+  // Convite que aparece quando os valores em reais são liberados.
+  // Sem link, o convite some. No modo app ele nunca aparece.
+  mercado: {
+    link: "mercado/index.html",
+    pergunta: "O que faz uma madeira valer isso?",
+    botao: "Conhecer esse mercado"
+  },
+
   // Exemplo: "GTM-XXXXXXX". Nunca é carregado no modo app.
   gtm: "",
 

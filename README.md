@@ -39,9 +39,16 @@ O parâmetro não é uma trava de segurança: quem conhecer o endereço vê os v
 
 Com `endpoint` vazio, o formulário fica em teste e não envia nada. Preenchido, envia um POST (`multipart/form-data`) com `nome`, `email` e `telefone`. O serviço precisa responder com status 2xx e aceitar chamadas do domínio da página (CORS). O navegador guarda só o fato de que houve cadastro.
 
+## Página do mercado
+
+A pasta `mercado` guarda a base da futura LP editorial. Ela usa as fontes e imagens do painel e, por estar no mesmo endereço, vai reconhecer quem já se cadastrou e ler os mesmos `dados.js` e `cambio.js`.
+
+- O convite para ela aparece no painel quando os reais são liberados. Texto e link ficam em `mercado`, no `config.js`.
+- Enquanto estiver em preparação, a página tem `noindex`. Retire essa linha quando a LP ficar pronta.
+
 ## Eventos no GTM
 
-`painel_troca_modo`, `painel_interacao_preco`, `painel_clique_ver_reais`, `painel_formulario_aberto`, `painel_formulario_enviado`.
+`painel_troca_modo`, `painel_interacao_preco`, `painel_clique_ver_reais`, `painel_formulario_aberto`, `painel_formulario_enviado`, `painel_clique_mercado`.
 
 ## Publicar
 

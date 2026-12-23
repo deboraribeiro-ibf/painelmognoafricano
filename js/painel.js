@@ -137,7 +137,7 @@ const larguraTexto = (() => {
 let tronco = { x: 0, y: 0, r: 0, o: 1, terra: 0, arvore: 0 }, troncoDe = null, troncoPara = null, linhas = null;
 
 function disporRaiz() {
-  const deitado = W > H * 1.1, baixo = H < 300;
+  const deitado = W > H * (W < 600 ? 1.35 : 1.1), baixo = H < 300;
   const R = deitado ? Math.min(H * .27, W * .16) : Math.min(W * .27, H * .19);
   const cy = deitado ? H * .5 : H * .29;
   // Anel de fora, a terra; anel de dentro, a árvore.
@@ -146,7 +146,7 @@ function disporRaiz() {
     ? { tora: [.11, .27], serrada: [.27, .56], lamina: [.8, .38] }
     : deitado
     ? { tora: [.22, .2], serrada: [.2, baixo ? .62 : .64], lamina: [.79, baixo ? .38 : .42] }
-    : { tora: [.16, .62], serrada: [.47, H < 330 ? .67 : .74], lamina: [.81, .58] };
+    : { tora: [.16, .62], serrada: [.47, H < 360 ? .68 : .74], lamina: [.81, .58] };
   const Rm = deitado ? Math.min(H * .15, W * .09) : Math.min(W * .13, H * .105);
   const tamValor = baixo ? 24 : deitado ? limitar(H * .068, 30, 42) : limitar(H * .068, 24, 32);
   const alvos = marcas.map(m => {
@@ -701,12 +701,23 @@ function montarTabela() {
 }
 
 /* ---------- Conversão em reais ---------- */
+const mercado = CFG.mercado || {};
+if (mercado.link) {
+  $('ir-mercado').href = mercado.link;
+  $('ir-mercado').textContent = mercado.botao;
+  $('ir-mercado').addEventListener('click', () => rastrear('painel_clique_mercado'));
+}
 function pintarReais() {
   document.body.classList.toggle('livre', livre);
   $('ver-reais').hidden = livre;
-  $('reais-texto').textContent = !livre ? 'Quanto isso representa em reais hoje?'
-    : temCambio ? `1 euro = R$ ${cambio.euroEmReais.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}. Câmbio de ${cambio.data}${cambio.fonte ? ', ' + cambio.fonte : ''}.`
+  const cotacao = temCambio ? `1 euro = R$ ${cambio.euroEmReais.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}. Câmbio de ${cambio.data}${cambio.fonte ? ', ' + cambio.fonte : ''}.`
     : 'Conversão em reais: em atualização.';
+  // Depois do cadastro, o convite para a página do mercado. No app, quem vê já é cliente.
+  const convite = livre && !modoApp && !!mercado.link;
+  $('ir-mercado').hidden = $('cambio').hidden = !convite;
+  $('reais-texto').textContent = convite ? mercado.pergunta : livre ? cotacao : 'Quanto isso representa em reais hoje?';
+  $('cambio').textContent = !convite ? '' : temCambio ? `€ 1 = R$ ${cambio.euroEmReais.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} em ${cambio.data}, ${(cambio.fonte || '').split(', ').pop()}` : cotacao;
+  document.body.classList.toggle('convite', convite);
   montarTabela();
 }
 const janela = $('janela'), cadastro = $('cadastro'), erro = $('erro');
@@ -756,6 +767,7 @@ cadastro.addEventListener('submit', async e => {
   janela.close();
   pintarReais();
   medir();
+  if (!$('ir-mercado').hidden) $('ir-mercado').focus({ preventScroll: true });
 });
 
 /* ---------- Início ---------- */
