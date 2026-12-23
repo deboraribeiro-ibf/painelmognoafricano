@@ -767,6 +767,10 @@ function montarRd() {
   };
   const olho = new MutationObserver(() => {
     if (!alvo.querySelector('form')) return;
+    // O botão repete o que a pessoa clicou, e o alerta de agradecimento do RD não interrompe o retorno.
+    const botao = alvo.querySelector('[type=submit]'), obrigado = alvo.querySelector('[name=thankyou_message]');
+    if (botao) botao.textContent = 'Ver em reais';
+    if (obrigado) obrigado.value = '';
     rdEstado = 'pronto';
     aviso.textContent = '';
     olho.disconnect();

@@ -39,7 +39,7 @@ O parâmetro não é uma trava de segurança: quem conhecer o endereço vê os v
 
 O cadastro usa o formulário do RD Station, definido em `formulario.rd`, no `config.js`. Ele só é carregado quando a pessoa clica em "Ver em reais", e nunca no modo app.
 
-No RD, o formulário precisa redirecionar para o endereço do painel terminado em `#cadastro-ok`, com a mensagem de agradecimento desligada. É esse retorno que abre os valores em reais, sem recarregar a página. Sem o redirecionamento, o contato chega ao RD, mas os reais não abrem.
+No RD, o formulário precisa redirecionar para o endereço do painel terminado em `#cadastro-ok`, com a mensagem de agradecimento desligada. É esse retorno que abre os valores em reais, sem recarregar a página. Sem o redirecionamento, o contato chega ao RD, mas os reais não abrem. O painel troca o texto do botão para "Ver em reais" e silencia a mensagem de agradecimento.
 
 O navegador guarda só o fato de que houve cadastro.
 
