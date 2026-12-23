@@ -8,8 +8,11 @@ window.PAINEL_CONFIG = {
     fonte: "PTAX venda, Banco Central"
   },
 
-  // Versão reduzida do Manual da Marca, tirada do guia em PDF. Troque pelo SVG oficial.
-  logo: "imagens/logo-ibf-reduzida.png",
+  // Nova identidade, no topo: integral em telas largas, símbolo nas demais.
+  logo: "imagens/ibf-integral.svg",
+  logoSimbolo: "imagens/ibf-simbolo.svg",
+  // Logo atual, no rodapé. Imagem tirada do guia em PDF; troque pelo SVG oficial.
+  logoRodape: "imagens/logo-ibf-reduzida.png",
 
   formulario: {
     // Endereço que recebe o cadastro (POST com os campos nome, email e telefone).

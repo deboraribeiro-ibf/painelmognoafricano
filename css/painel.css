@@ -11,13 +11,14 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden}
-body{height:100dvh;display:flex;flex-direction:column;background:var(--branco);color:var(--cinza);font:300 15px/1.45 var(--fonte);-webkit-text-size-adjust:100%}
+body{height:100dvh;display:flex;flex-direction:column;background:var(--claro);color:var(--cinza);font:300 15px/1.45 var(--fonte);-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--verde);outline-offset:2px}
 
-header{display:flex;align-items:center;gap:12px 16px;padding:20px var(--margem) 8px;color:var(--verde)}
-#logo{width:48px;height:48px;flex:none}
+header{display:flex;align-items:center;gap:12px clamp(14px,2.6vw,36px);padding:20px var(--margem) 8px;color:var(--verde)}
+picture{flex:none;display:flex}
+#logo{height:58px;width:auto}
 .titulo{flex:1 1 0}
 h1,h2{margin:0;font-family:var(--titulo);font-weight:700;text-transform:uppercase;line-height:1}
 h1{font-size:clamp(25px,2.4vw,34px);text-wrap:balance}
@@ -32,20 +33,26 @@ h1{font-size:clamp(25px,2.4vw,34px);text-wrap:balance}
 
 #palco{position:relative;flex:1 1 0;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #cena{position:absolute;inset:0;width:100%;height:100%;display:block}
-#cena text{font-family:var(--fonte);fill:var(--verde);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#cena text{font-family:var(--fonte);fill:var(--verde);pointer-events:none}
+#cena.agua text{paint-order:stroke;stroke:var(--claro);stroke-width:4px;stroke-linejoin:round}
+.terra{fill:#e4ebe5}.arvore{fill:#d3dfd7}
+.agua .terra{fill:#eaefea}.agua .arvore{fill:#e2e9e3}.terra,.arvore{transition:fill .6s}
+.forma{fill:var(--centro);transition:fill .35s}.agua .forma{fill:var(--cor)}
 #cena .nome{font-weight:600}
 #cena .valor{font-family:var(--titulo);font-weight:700}
 #cena .real,#cena .sec{fill:var(--cinza);font-weight:400}
 
 .anel{transform-origin:0 0;stroke:#4a2414;stroke-opacity:.42;stroke-width:.4;transition:fill-opacity .6s,stroke .6s,stroke-opacity .6s}
 .casca{fill:var(--casca);stroke:none}.alburno{fill:var(--alburno)}.cerne{fill:var(--cerne)}.medula{fill:#29120a}
+.anel.ano{stroke:var(--lima);stroke-opacity:1;stroke-width:1.5}
+#tronco{outline:none}
 .agua .anel{fill-opacity:0;stroke:var(--verde);stroke-opacity:1}
 .crescer .anel{animation:crescer .7s cubic-bezier(.2,.7,.3,1) both}
 @keyframes crescer{from{transform:scale(0);opacity:0}}
 .marca{cursor:pointer;outline:none}
 .marca:focus-visible .halo{stroke:var(--lima);stroke-opacity:1;stroke-width:4}
 
-.termo{position:absolute;left:var(--margem);top:6px;min-height:32px;padding:0;border:0;background:none;color:var(--cinza);font-size:13px;font-weight:400;text-decoration:underline dotted 1px;text-underline-offset:5px}
+.termo{position:absolute;left:var(--margem);top:6px;min-height:32px;padding:0;border:0;background:none;color:var(--folha);font-size:13px;font-weight:600;text-decoration:underline dotted 1px;text-underline-offset:5px}
 #dica{position:absolute;right:var(--margem);bottom:8px;margin:0;font-size:13px;font-weight:400;pointer-events:none;transition:opacity .3s}
 
 #cartao{position:absolute;width:min(320px,calc(100% - 24px));padding:16px 18px;background:var(--verde);color:#fff;border-radius:8px;pointer-events:none;font-size:14px}
@@ -60,15 +67,18 @@ h1{font-size:clamp(25px,2.4vw,34px);text-wrap:balance}
 #cartao em{display:block;font-style:normal;font-size:17px;color:var(--lima)}
 #cartao small{display:block;color:#cfdcd8;font-size:13px;font-weight:400}
 
-.base{padding:8px var(--margem) 16px}
+.base{padding:16px var(--margem);background:var(--verde);color:#fff}
+.base :focus-visible{outline-color:#fff}
 #reais{display:flex;align-items:center;justify-content:center;gap:8px 18px}
-#reais p{margin:0;font-weight:400;color:var(--verde)}
+#reais p{margin:0;font-weight:600}
 #ver-reais,#enviar{flex:none;border:0;border-radius:99px;background:var(--lima);color:var(--verde);padding:0 24px;min-height:44px;font-weight:700;white-space:nowrap}
 #ver-reais:hover,#enviar:hover{background:#a8cf18}
 #enviar:disabled{opacity:.6}
-.livre #reais p{font-size:14px;text-align:center}
+.livre #reais p{font-size:14px;font-weight:400;text-align:center}
 footer{margin-top:10px;text-align:center;font-size:12px;font-weight:400;line-height:1.4;text-wrap:balance}
-.livre footer{margin-top:4px}
+footer{display:flex;align-items:center;justify-content:center;gap:12px}
+footer p{margin:0}
+#logo-rodape{width:38px;height:38px;flex:none}
 
 dialog{border:0;border-radius:10px;padding:0;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--cinza);overflow:auto}
 dialog::backdrop{background:#0c3733cc}
@@ -90,14 +100,15 @@ form p{margin:10px 0 0;font-size:13px;font-weight:400}
   .titulo{flex-basis:calc(100% - 70px)}
   #edicao{line-height:1.35}
   .modos{width:100%}
+  footer{text-align:left}
   #dica{left:16px;right:16px;bottom:3px;text-align:center;font-size:12px}
-  .base{padding-block:6px 12px}
+  .base{padding-block:12px}
 }
 @media(max-height:480px){
   header{flex-wrap:nowrap;padding-block:8px 0}
-  .titulo{flex-basis:0}h1{font-size:23px}#edicao{font-size:12px;margin-top:2px}#logo{width:40px;height:40px}
+  .titulo{flex-basis:0}h1{font-size:23px}#edicao{font-size:12px;margin-top:2px}#logo{height:42px}
   .modos{width:auto}.modos button{min-height:36px}.modos button::after{bottom:4px}
-  .base{padding-block:4px 8px}#ver-reais{min-height:36px}footer{margin-top:3px}
+  .base{padding-block:6px}#ver-reais{min-height:36px}footer{margin-top:3px}
   #dica{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

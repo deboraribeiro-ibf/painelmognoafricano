@@ -7,9 +7,9 @@ const DADOS = window.PAINEL_DADOS || { produtos: [], edicoes: [] };
 const $ = id => document.getElementById(id);
 
 const CATEGORIAS = {
-  tora:    { nome: 'Tora',            cor: '#87482a', termo: 'Tronco cortado, ainda sem serrar.' },
-  serrada: { nome: 'Madeira serrada', cor: '#c08a3e', termo: 'Tora já cortada em tábuas ou pranchas.' },
-  lamina:  { nome: 'Lâmina',          cor: '#0c3733', termo: 'Folha fina de madeira, usada para revestir móveis e painéis.' }
+  tora:    { nome: 'Tora',            cor: '#87482a', centro: '#e5cda5', termo: 'Tronco cortado, ainda sem serrar.' },
+  serrada: { nome: 'Madeira serrada', cor: '#c08a3e', centro: '#fff', termo: 'Tora já cortada em tábuas ou pranchas.' },
+  lamina:  { nome: 'Lâmina',          cor: '#0c3733', centro: '#98bd11', termo: 'Folha fina de madeira, usada para revestir móveis e painéis.' }
 };
 const TERMO_FOB = 'Preço com a carga já embarcada no porto de origem, sem frete nem seguro internacional.';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -98,10 +98,11 @@ const anel = ano => {
   const t = ano / ANOS_CERNE;
   return CERNE.map((c, k) => mistura(72.5, c, t) * t * (1 + .025 * (1 - t) * Math.sin(k * .52 + ano)));
 };
+const aneis = [];
 {
-  const por = (d, classe, ano) => { svg('path', { d, class: 'anel ' + classe }, gTronco).style.animationDelay = ano * 36 + 'ms'; };
+  const por = (d, classe, ano) => { const el = svg('path', { d, class: 'anel ' + classe }, gTronco); el.style.animationDelay = ano * 36 + 'ms'; return el; };
   por(contorno(BORDA.map(r => r + 2)), 'casca', ANOS);
-  for (let ano = ANOS; ano >= 1; ano--) por(contorno(anel(ano)), ano > ANOS_CERNE ? 'alburno' : 'cerne', ano);
+  for (let ano = ANOS; ano >= 1; ano--) aneis[ano] = por(contorno(anel(ano)), ano > ANOS_CERNE ? 'alburno' : 'cerne', ano);
   svg('circle', { r: .9, class: 'medula' }, gTronco);
 }
 
@@ -113,10 +114,12 @@ const marcas = produtos.map(p => {
   const m = {
     p, c, g,
     halo: svg('rect', { class: 'halo', fill: c.cor, 'fill-opacity': .14, stroke: c.cor, 'stroke-opacity': 0 }, g),
-    forma: svg('rect', { fill: c.cor }, g),
+    fora: svg('circle', { fill: c.cor, stroke: c.cor }, g),
+    dentro: svg('circle', { fill: 'none', stroke: '#fff', 'stroke-opacity': .55 }, g),
+    forma: svg('rect', { class: 'forma', style: `--cor:${c.cor};--centro:${c.centro}` }, g),
     rotulos: svg('g', {}, g),
     nome: null, valor: null, real: null,
-    de: null, para: null, agora: { x: 0, y: 0, w: 0, h: 0, r: 0, o: 0 },
+    de: null, para: null, agora: { x: 0, y: 0, w: 0, h: 0, r: 0, o: 0, R: 0, a: 0 },
     dx: 0, dy: 0, vx: 0, vy: 0, realce: 0
   };
   m.nome = svg('text', { class: 'nome' }, m.rotulos);
@@ -131,28 +134,30 @@ const larguraTexto = (() => {
   const TEXTO = 'Montserrat, sans-serif', NUMERO = '"Barlow Condensed", sans-serif';
   return (t, tam, peso) => { ctx.font = `${peso} ${tam}px ${peso === 700 ? NUMERO : TEXTO}`; return ctx.measureText(t).width; };
 })();
-let tronco = { x: 0, y: 0, r: 0, o: 1 }, troncoDe = null, troncoPara = null, linhas = null;
+let tronco = { x: 0, y: 0, r: 0, o: 1, terra: 0, arvore: 0 }, troncoDe = null, troncoPara = null, linhas = null;
 
 function disporRaiz() {
   const deitado = W > H * 1.1, baixo = H < 300;
   const R = deitado ? Math.min(H * .27, W * .16) : Math.min(W * .27, H * .19);
-  const t = { x: W / 2, y: deitado ? H * .5 : H * .29, r: R, o: 1 };
+  const cy = deitado ? H * .5 : H * .29;
+  // Anel de fora, a terra; anel de dentro, a árvore.
+  const terra = Math.min(R * 1.8, cy - 3), t = { x: W / 2, y: cy, r: R, o: 1, terra, arvore: (R + terra) / 2 };
   const pos = deitado && baixo && W > 600
     ? { tora: [.11, .27], serrada: [.27, .56], lamina: [.8, .38] }
     : deitado
     ? { tora: [.22, .2], serrada: [.2, baixo ? .62 : .64], lamina: [.79, baixo ? .38 : .42] }
     : { tora: [.16, .62], serrada: [.47, H < 330 ? .67 : .74], lamina: [.81, .58] };
-  const Rm = deitado ? Math.min(H * .14, W * .085) : Math.min(W * .125, H * .1);
+  const Rm = deitado ? Math.min(H * .15, W * .09) : Math.min(W * .13, H * .105);
   const tamValor = baixo ? 24 : deitado ? limitar(H * .068, 30, 42) : limitar(H * .068, 24, 32);
   const alvos = marcas.map(m => {
     const v = preco(m.p);
     const [fx, fy] = pos[m.p.categoria];
-    // A área do nó acompanha o preço.
-    const r = v === null ? Rm * .35 : Math.max(7, Rm * Math.sqrt(v / maior));
+    // Cada nó repete o símbolo: dois anéis e um centro. A área do anel de fora acompanha o preço.
+    const r = v === null ? Rm * .35 : Math.max(14, Rm * Math.sqrt(v / maior));
     const x = W * fx, y = H * fy;
     const lx = x, base = y + r + (baixo ? 18 : 25);
     return {
-      x, y, w: r * 2, h: r * 2, r, o: m.p.principal ? 1 : 0,
+      x, y, w: r * .84, h: r * .84, r: r * .42, R: r, a: 1, o: m.p.principal ? 1 : 0,
       txt: { nome: [lx, base], valor: [lx, base + tamValor * .74 + 8], real: [lx, base + tamValor * .74 + 27], ancora: 'middle', tam: v === null ? 15 : tamValor, titulo: m.c.nome }
     };
   });
@@ -173,7 +178,7 @@ function disporBarras() {
     const w = v === null ? 0 : util * v / maior, y0 = topo + passo * i;
     const y = y0 + Math.max(20 + alt / 2, 16 + tam * .5), xv = x0 + w + (w ? 10 : 0);
     return {
-      x: x0 + w / 2, y, w, h: alt, r: Math.min(4, alt / 2), o: 1,
+      x: x0 + w / 2, y, w, h: alt, r: Math.min(4, alt / 2), R: alt / 2, a: 0, o: 1,
       txt: { nome: [x0, y0 + 13], valor: [xv, y + tam * .35], real: [xv + larguraTexto(euros(v), tam, 700) + 10, y + tam * .35], ancora: 'start', tam: v === null ? 15 : tam, titulo: m.p.nome }
     };
   });
@@ -206,13 +211,13 @@ function disporLinhas() {
     const v = preco(m.p), y = Y(v || 0), x = W - d, yb = yRot.get(m) ?? y, lx = x + 13;
     const yV = livre ? yb - 18 : yb;
     return {
-      x, y, w: 10, h: 10, r: 5, o: m.p.principal && v !== null ? 1 : 0, soTexto: m.p.principal,
+      x, y, w: 10, h: 10, r: 5, R: 5, a: 0, o: m.p.principal && v !== null ? 1 : 0, soTexto: m.p.principal,
       txt: { nome: [lx, yV - 25], valor: [lx, yV - 2], real: [lx, yb], ancora: 'start', tam: v === null ? 16 : 24, titulo: m.c.nome }
     };
   });
   return { t: marcaDagua(), alvos };
 }
-const marcaDagua = () => ({ x: W * .8, y: H * .72, r: Math.min(W, H) * .56, o: .08 });
+const marcaDagua = () => { const r = Math.min(W, H) * .56; return { x: W * .8, y: H * .72, r, o: .12, terra: r * 1.08, arvore: r * .74 }; };
 const DISPOR = { raiz: disporRaiz, barras: disporBarras, linhas: disporLinhas };
 
 /* ---------- Raízes ---------- */
@@ -232,6 +237,7 @@ const caminhoRaiz = (a, b, c, d, w0, w1, ate = 1) => {
   return 'M' + esq.join('L') + 'L' + dir.join('L') + 'Z';
 };
 const ponto = (a, b, c, d, t) => [0, 1].map(k => { const u = 1 - t; return u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]; });
+const aTerra = svg('circle', { class: 'terra' }, $('campo')), aArvore = svg('circle', { class: 'arvore' }, $('campo'));
 const finas = svg('path', { fill: '#593623', 'fill-opacity': .55 }, gRaizes);
 const mestras = svg('path', { fill: '#593623' }, gRaizes);
 
@@ -293,7 +299,7 @@ function desenharEixos() {
     }
     edicoes.forEach(ed => {
       const v = preco(p, ed);
-      if (v !== null) svg('circle', { cx: X(ed), cy: Y(v), r: 3, fill: c, stroke: '#fff', 'stroke-width': 1 }, gEixos);
+      if (v !== null) svg('circle', { cx: X(ed), cy: Y(v), r: 3, fill: c, stroke: '#f2f4f1', 'stroke-width': 1 }, gEixos);
     });
   });
 }
@@ -322,8 +328,11 @@ function textos(m) {
 
 function pintar() {
   const k = suave(trans);
-  if (troncoPara) for (const c of ['x', 'y', 'r', 'o']) tronco[c] = mistura(troncoDe[c], troncoPara[c], k);
+  if (troncoPara) for (const c in troncoPara) tronco[c] = mistura(troncoDe[c], troncoPara[c], k);
   set(gTronco, { transform: `translate(${tronco.x.toFixed(1)} ${tronco.y.toFixed(1)}) scale(${(tronco.r / 100).toFixed(4)})`, opacity: tronco.o.toFixed(3) });
+  const surge = chegada((intro - .1) / .6);
+  set(aTerra, { cx: tronco.x, cy: tronco.y, r: tronco.terra * surge });
+  set(aArvore, { cx: tronco.x, cy: tronco.y, r: tronco.arvore * surge });
   const gr = chegada((intro - .48) / .4), gn = chegada((intro - .62) / .3), gc = chegada((intro - .6) / .4);
   const raiz = modo === 'raiz' ? (trans < 1 ? k : 1) : 1 - k;
   gRaizes.setAttribute('opacity', raiz.toFixed(3));
@@ -332,13 +341,16 @@ function pintar() {
 
   marcas.forEach(m => {
     const a = m.agora;
-    for (const c of ['x', 'y', 'w', 'h', 'r', 'o']) a[c] = mistura(m.de[c], m.para[c], k);
+    for (const c of ['x', 'y', 'w', 'h', 'r', 'o', 'R', 'a']) a[c] = mistura(m.de[c], m.para[c], k);
     const x = a.x + m.dx, y = a.y + m.dy, w = a.w * gn, h = a.h * gn;
     const falta = preco(m.p) === null;
     set(m.forma, { x: (x - w / 2).toFixed(1), y: (y - h / 2).toFixed(1), width: w.toFixed(1), height: h.toFixed(1), rx: Math.min(a.r, w / 2, h / 2).toFixed(1), opacity: a.o.toFixed(3) });
-    if (falta) set(m.forma, { fill: '#fff', stroke: m.c.cor, 'stroke-width': 2, 'stroke-dasharray': '4 4' });
-    const ativo = sel === m, f = 7;
-    set(m.halo, { x: (x - w / 2 - f).toFixed(1), y: (y - h / 2 - f).toFixed(1), width: (w + f * 2).toFixed(1), height: (h + f * 2).toFixed(1), rx: (Math.min(a.r, w / 2, h / 2) + f).toFixed(1), opacity: ativo ? a.o : 0, 'fill-opacity': .2 });
+    if (falta) { m.forma.setAttribute('opacity', 0); set(m.fora, { fill: '#f2f4f1', 'stroke-dasharray': '4 4' }); }
+    const R = a.R * gn, traco = limitar(a.R * .07, 1.5, 5);
+    set(m.fora, { cx: x.toFixed(1), cy: y.toFixed(1), r: Math.max(0, R - traco / 2).toFixed(1), 'stroke-width': traco, opacity: (a.o * a.a).toFixed(3) });
+    set(m.dentro, { cx: x.toFixed(1), cy: y.toFixed(1), r: (R * .71).toFixed(1), 'stroke-width': traco, opacity: falta ? 0 : (a.o * a.a).toFixed(3) });
+    const ativo = sel === m, f = 7, lw = mistura(w, R * 2, a.a), lh = mistura(h, R * 2, a.a);
+    set(m.halo, { x: (x - lw / 2 - f).toFixed(1), y: (y - lh / 2 - f).toFixed(1), width: (lw + f * 2).toFixed(1), height: (lh + f * 2).toFixed(1), rx: (Math.min(mistura(a.r, R, a.a), lw / 2, lh / 2) + f).toFixed(1), opacity: ativo ? a.o : 0, 'fill-opacity': .2 });
     const vis = m.temRotulo ? limitar(k * 2 - 1, 0, 1) * gn : 0;
     m.rotulos.setAttribute('opacity', vis.toFixed(3));
     m.rotulos.setAttribute('transform', `translate(${m.dx.toFixed(1)} ${m.dy.toFixed(1)})`);
@@ -441,7 +453,7 @@ function mostrarProduto(m) {
   const lista = html('ul');
   const itens = modo === 'barras' ? [m.p] : produtos.filter(p => p.categoria === m.p.categoria);
   itens.forEach(p => lista.append(linhaCartao(p.origem, p.qualidade, preco(p))));
-  abrirCartao(modo === 'barras' ? m.p.nome : m.c.nome, [lista, ...avisoReais()], m.para.x + (modo === 'barras' ? m.para.w / 2 : 0), m.para.y, modo === 'barras' ? 110 : Math.max(66, m.para.w / 2));
+  abrirCartao(modo === 'barras' ? m.p.nome : m.c.nome, [lista, ...avisoReais()], m.para.x + (modo === 'barras' ? m.para.w / 2 : 0), m.para.y, modo === 'barras' ? 110 : Math.max(66, m.para.R));
 }
 function mostrarEdicao(i) {
   selEd = limitar(i, 0, edicoes.length - 1);
@@ -452,8 +464,40 @@ function mostrarEdicao(i) {
 }
 function mostrarTermo(titulo, texto, x, y, folga) { abrirCartao(titulo, [html('p', texto)], x, y, folga); }
 
+/* ---------- Anos do tronco ---------- */
+let anoAtivo = 0;
+function marcarAno(ano) {
+  if (ano === anoAtivo) return;
+  if (sel) { sel = null; pedir(); }
+  if (anoAtivo) aneis[anoAtivo].classList.remove('ano');
+  anoAtivo = ano;
+  if (!ano) { cartao.hidden = true; return; }
+  dica.style.opacity = 0;
+  aneis[ano].classList.add('ano');
+  abrirCartao(`Ano ${ano} de ${ANOS}`, [html('p', 'Cada anel marca um ano do ciclo do mogno africano, até o corte final.')], tronco.x, tronco.y, tronco.r);
+  if (W >= 600) {
+    cartao.style.left = tronco.x - cartao.offsetWidth / 2 + 'px';
+    cartao.style.top = Math.min(tronco.y + tronco.r * 1.05 + 12, H - cartao.offsetHeight - 4) + 'px';
+  }
+}
+function acharAno() {
+  const dx = (ponteiro.x - tronco.x) / tronco.r * 100, dy = (ponteiro.y - tronco.y) / tronco.r * 100, dist = Math.hypot(dx, dy);
+  const k = Math.round((Math.atan2(dy, dx) / (2 * Math.PI) + 1) * CERNE.length) % CERNE.length;
+  for (let ano = 1; ano <= ANOS; ano++) if (dist <= anel(ano)[k]) return ano;
+  return 0;
+}
+gTronco.addEventListener('focus', () => { if (gTronco.matches(':focus-visible') && modo === 'raiz') marcarAno(1); });
+gTronco.addEventListener('blur', () => marcarAno(0));
+gTronco.addEventListener('keydown', e => {
+  const s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+  if (!s || modo !== 'raiz') return;
+  e.preventDefault();
+  marcarAno(limitar(anoAtivo + s, 1, ANOS));
+});
+
 let esperaEvento = 0;
 function destacar(m, via) {
+  if (m && anoAtivo) marcarAno(0);
   if (sel === m) return;
   sel = m;
   clearTimeout(esperaEvento);
@@ -466,6 +510,7 @@ function destacar(m, via) {
 }
 function fecharCartao() {
   cartao.hidden = true;
+  if (anoAtivo) { aneis[anoAtivo].classList.remove('ano'); anoAtivo = 0; }
   sel = null; selEd = null;
   clearTimeout(esperaEvento);
   if (gCursor) gCursor.setAttribute('visibility', 'hidden');
@@ -487,8 +532,8 @@ function achar() {
       d = Math.abs(y - (a.y - 6)) < passoB / 2 && x > a.x - a.w / 2 - 12 && x < a.x + a.w / 2 + 160 ? Math.abs(y - a.y) : Infinity;
     } else {
       // Área de toque maior que o nó, incluindo o rótulo logo abaixo.
-      const dx = x - a.x - m.dx, dy = y - a.y - m.dy, r = Math.max(26, a.r + 8);
-      d = Math.hypot(dx, dy) < r || (Math.abs(dx) < 60 && dy > 0 && dy < a.r + 56) ? Math.hypot(dx, dy) : Infinity;
+      const dx = x - a.x - m.dx, dy = y - a.y - m.dy, r = Math.max(26, a.R + 8);
+      d = Math.hypot(dx, dy) < r || (Math.abs(dx) < 60 && dy > 0 && dy < a.R + 56) ? Math.hypot(dx, dy) : Infinity;
     }
     if (d < menor) { menor = d; melhor = m; }
   });
@@ -507,7 +552,12 @@ function apontar(via) {
     }
     return;
   }
-  destacar(achar(), via);
+  const m = achar();
+  if (!m && modo === 'raiz') {
+    const ano = acharAno();
+    if (ano || anoAtivo) return marcarAno(ano);
+  }
+  destacar(m, via);
 }
 palco.addEventListener('pointerdown', e => {
   if (e.target.id === 'fob' || e.button) return;
@@ -520,7 +570,7 @@ palco.addEventListener('pointerdown', e => {
   clearTimeout(segurar);
   if (m) segurar = setTimeout(() => {
     segurando = true;
-    mostrarTermo(m.c.nome, m.c.termo, m.para.x, m.para.y, m.para.w / 2);
+    mostrarTermo(m.c.nome, m.c.termo, m.para.x, m.para.y, modo === 'raiz' ? m.para.R : m.para.w / 2);
   }, 550);
   pedir();
 });
@@ -567,7 +617,7 @@ marcas.forEach(m => {
   m.g.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (e.repeat) mostrarTermo(m.c.nome, m.c.termo, m.para.x, m.para.y, m.para.w / 2);
+      if (e.repeat) mostrarTermo(m.c.nome, m.c.termo, m.para.x, m.para.y, modo === 'raiz' ? m.para.R : m.para.w / 2);
       else if (modo === 'linhas') mostrarEdicao(selEd ?? edicoes.length - 1);
       else { sel = m; mostrarProduto(m); pedir(); }
     } else if (modo === 'linhas' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -602,6 +652,7 @@ function trocar(novo) {
   intro = 1;
   gTronco.classList.remove('crescer');
   marcarModo();
+  gTronco.setAttribute('tabindex', modo === 'raiz' ? 0 : -1);
   dica.hidden = modo === 'raiz' && W < 600 && H < 370;
   dispor(true);
   rastrear('painel_troca_modo', { modo });
@@ -629,7 +680,12 @@ botoes.forEach((b, i) => {
     a.title = 'ITTO Tropical Timber Market Report';
     ed.append(a);
   }
-  if (CFG.logo) { $('logo').src = CFG.logo; $('logo').hidden = false; }
+  if (CFG.logo) {
+    $('logo').src = CFG.logoSimbolo || CFG.logo;
+    $('logo-integral').srcset = CFG.logo;
+    $('logo').hidden = false;
+  }
+  if (CFG.logoRodape) { $('logo-rodape').src = CFG.logoRodape; $('logo-rodape').hidden = false; }
 }
 function montarTabela() {
   const t = html('table'), cab = html('tr');
