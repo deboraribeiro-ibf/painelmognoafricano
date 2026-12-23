@@ -22,7 +22,7 @@ A edição de número mais alto aparece como atual. O modo Linhas some quando h�
 
 ## Câmbio
 
-O arquivo `cambio.js` é atualizado pela rotina "Atualizar câmbio" (aba Actions), de segunda a sexta, no meio da tarde. Ela busca a cotação de venda do euro na série 21619 do Banco Central, grava valor e data e pede ao GitHub Pages para publicar.
+O arquivo `cambio.js` é atualizado pela rotina "Atualizar câmbio" (aba Actions), de segunda a sexta, no meio da tarde. Ela busca a cotação de venda do euro na série 21619 do Banco Central, e grava valor e data. A publicação automática no GitHub Pages está desligada enquanto o painel é de uso interno.
 
 - Se a busca falhar ou o valor variar mais de 10% de uma vez, nada muda e a rotina aparece com erro em Actions. O painel segue com o último valor e a data dele.
 - Para rodar na hora: Actions, "Atualizar câmbio", Run workflow.
