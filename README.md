@@ -42,4 +42,11 @@ Com `endpoint` vazio, o formulário fica em teste e não envia nada. Preenchido,
 
 No GitHub: Settings, Pages, Deploy from a branch, `main`, pasta raiz.
 
-A fonte Schibsted Grotesk tem licença aberta (`fontes/LICENCA-OFL.txt`).
+## Marca
+
+Segue o guia "A evolução da marca IBF" (dezembro de 2026):
+
+- Títulos e números em Barlow Condensed Bold; textos em Montserrat. As duas têm licença aberta, na pasta `fontes`.
+- Verde-escuro `#0C3733`, branco e claro `#F2F4F1` nas áreas; verde-lima `#98BD11` e vermelho folha `#B50404` só em detalhes, nunca encostados.
+- Tronco com 18 anéis, um por ano do ciclo, com o contorno do guia.
+- Logo atual, na versão reduzida. O símbolo dos dois anéis só entra após a aprovação da diretoria.

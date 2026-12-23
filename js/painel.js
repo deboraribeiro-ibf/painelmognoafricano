@@ -7,9 +7,9 @@ const DADOS = window.PAINEL_DADOS || { produtos: [], edicoes: [] };
 const $ = id => document.getElementById(id);
 
 const CATEGORIAS = {
-  tora:    { nome: 'Tora',            cor: '#8f3218', termo: 'Tronco cortado, ainda sem serrar.' },
-  serrada: { nome: 'Madeira serrada', cor: '#c07f0c', termo: 'Tora já cortada em tábuas ou pranchas.' },
-  lamina:  { nome: 'Lâmina',          cor: '#007f63', termo: 'Folha fina de madeira, usada para revestir móveis e painéis.' }
+  tora:    { nome: 'Tora',            cor: '#87482a', termo: 'Tronco cortado, ainda sem serrar.' },
+  serrada: { nome: 'Madeira serrada', cor: '#c08a3e', termo: 'Tora já cortada em tábuas ou pranchas.' },
+  lamina:  { nome: 'Lâmina',          cor: '#0c3733', termo: 'Folha fina de madeira, usada para revestir móveis e painéis.' }
 };
 const TERMO_FOB = 'Preço com a carga já embarcada no porto de origem, sem frete nem seguro internacional.';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -77,33 +77,35 @@ const palco = $('palco'), cena = $('cena'), cartao = $('cartao'), dica = $('dica
 let W = 0, H = 0, modo = 'raiz';
 
 /* ---------- Tronco ---------- */
+// Contorno do tronco do guia da marca: raio a cada 10 graus, do cerne e da borda.
+const CERNE = [75.7, 73.1, 72.6, 73, 72.6, 71.1, 69.9, 70.1, 71.1, 71.6, 72.6, 73.7, 74.9, 74.3, 72, 70.1, 70.4, 72.5, 73.8, 74.2, 74.5, 74.9, 74.2, 72.6, 72, 72.3, 72.3, 70.6, 68.2, 67.5, 68.9, 71.3, 73.5, 75.4, 77.1, 77.6];
+const BORDA = [97.7, 96.2, 96.7, 97.4, 95.7, 93.4, 92.9, 94.8, 97, 97.5, 97.5, 97, 96.2, 94.3, 92.2, 92.6, 96, 99.2, 99.9, 99.1, 98.9, 99.2, 98.4, 96.9, 95.7, 94.8, 92.9, 90.2, 88.8, 90.7, 95, 98.7, 100.3, 100.6, 100.8, 99.7];
+const ANOS = 18, ANOS_CERNE = 12; // um anel por ano do ciclo do mogno africano
 const gTronco = $('tronco');
-const contorno = (raio, i) => {
-  let d = '';
-  for (let k = 0; k <= 144; k++) {
-    const a = k / 144 * Math.PI * 2;
-    const f = 1 + (.022 * Math.sin(a * 3 + .6) + .014 * Math.sin(a * 5 + 2 + i * .05) + .006 * Math.sin(a * 11 + i * .4)) * (raio / 100);
-    d += (k ? 'L' : 'M') + (Math.cos(a) * raio * f).toFixed(2) + ' ' + (Math.sin(a) * raio * f).toFixed(2);
+const contorno = raios => {
+  // Curva fechada suave (Catmull-Rom) pelos pontos do contorno.
+  const n = raios.length, p = raios.map((r, k) => [Math.cos(k / n * 2 * Math.PI) * r, Math.sin(k / n * 2 * Math.PI) * r]);
+  const f = v => v.toFixed(2);
+  let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+  for (let k = 0; k < n; k++) {
+    const [a, b, c, e] = [p[(k + n - 1) % n], p[k], p[(k + 1) % n], p[(k + 2) % n]];
+    d += `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`;
   }
   return d + 'Z';
 };
-const cor = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(mistura(v, b[i], t))).join(',') + ')';
+const anel = ano => {
+  if (ano > ANOS_CERNE) { const t = (ano - ANOS_CERNE) / (ANOS - ANOS_CERNE); return CERNE.map((c, k) => mistura(c, BORDA[k], t)); }
+  const t = ano / ANOS_CERNE;
+  return CERNE.map((c, k) => mistura(72.5, c, t) * t * (1 + .025 * (1 - t) * Math.sin(k * .52 + ano)));
+};
 {
-  const N = 19;
-  const raios = [];
-  for (let i = 0, r = 4; i < N; i++) { raios.push(r); r += 3.6 + 1.9 * Math.sin(i * 1.9) + (i % 5 === 0 ? 1.6 : 0); }
-  const escala = 92 / raios[N - 1];
-  const casca = svg('path', { d: contorno(100, N), fill: '#0c3733', class: 'anel' }, gTronco);
-  casca.style.animationDelay = N * 34 + 'ms';
-  for (let i = N - 1; i >= 0; i--) {
-    const t = i / (N - 1);
-    const fill = t > .84 ? cor([214, 160, 120], [230, 188, 150], (t - .84) / .16) : cor([118, 40, 20], [178, 88, 52], t / .84);
-    const anel = svg('path', {
-      d: contorno(raios[i] * escala, i), fill, class: 'anel',
-      stroke: '#5a1e0e', 'stroke-opacity': i % 3 ? .35 : .7, 'stroke-width': i % 3 ? .5 : .9
-    }, gTronco);
-    anel.style.animationDelay = i * 34 + 'ms';
-  }
+  const por = (d, classe, ano) => { svg('path', { d, class: 'anel ' + classe }, gTronco).style.animationDelay = ano * 36 + 'ms'; };
+  por(contorno(BORDA.map(r => r + 3.4)), 'casca', ANOS);
+  for (let ano = ANOS; ano >= 1; ano--) por(contorno(anel(ano)), ano > ANOS_CERNE ? 'alburno' : 'cerne', ano);
+  svg('circle', { r: .9, class: 'medula' }, gTronco);
+  // O mesmo desenho, em linha, no fundo do topo.
+  const fundo = $('aneis');
+  for (let ano = 1; ano <= ANOS + 6; ano++) svg('path', { d: contorno(ano <= ANOS ? anel(ano) : BORDA.map(r => r * (1 + (ano - ANOS) * .07))) }, fundo);
 }
 
 /* ---------- Marcas: um retângulo arredondado por produto, que muda de forma entre os modos ---------- */
@@ -120,16 +122,17 @@ const marcas = produtos.map(p => {
     de: null, para: null, agora: { x: 0, y: 0, w: 0, h: 0, r: 0, o: 0 },
     dx: 0, dy: 0, vx: 0, vy: 0, realce: 0
   };
-  m.nome = svg('text', { 'font-size': 15, 'font-weight': 550 }, m.rotulos);
-  m.valor = svg('text', { 'font-weight': 700 }, m.rotulos);
-  m.real = svg('text', { class: 'sec', 'font-weight': 500 }, m.rotulos);
+  m.nome = svg('text', { class: 'nome' }, m.rotulos);
+  m.valor = svg('text', { class: 'valor' }, m.rotulos);
+  m.real = svg('text', { class: 'real' }, m.rotulos);
   return m;
 });
 
 /* ---------- Disposição de cada modo ---------- */
 const larguraTexto = (() => {
   const ctx = document.createElement('canvas').getContext('2d');
-  return (t, tam, peso) => { ctx.font = `${peso} ${tam}px ${getComputedStyle(document.body).fontFamily}`; return ctx.measureText(t).width; };
+  const TEXTO = 'Montserrat, sans-serif', NUMERO = '"Barlow Condensed", sans-serif';
+  return (t, tam, peso) => { ctx.font = `${peso} ${tam}px ${peso === 700 ? NUMERO : TEXTO}`; return ctx.measureText(t).width; };
 })();
 let tronco = { x: 0, y: 0, r: 0, o: 1 }, troncoDe = null, troncoPara = null, linhas = null;
 
@@ -137,34 +140,36 @@ function disporRaiz() {
   const deitado = W > H * 1.1, baixo = H < 300;
   const R = deitado ? Math.min(H * .27, W * .16) : Math.min(W * .27, H * .19);
   const t = { x: W / 2, y: deitado ? H * .5 : H * .29, r: R, o: 1 };
-  const pos = deitado
+  const pos = deitado && baixo && W > 600
+    ? { tora: [.11, .27], serrada: [.27, .56], lamina: [.8, .38] }
+    : deitado
     ? { tora: [.22, .2], serrada: [.2, baixo ? .62 : .64], lamina: [.79, baixo ? .38 : .42] }
     : { tora: [.16, .62], serrada: [.47, .74], lamina: [.81, .58] };
   const Rm = deitado ? Math.min(H * .17, W * .1) : Math.min(W * .14, H * .115);
-  const tamValor = deitado && !baixo ? 26 : 20;
+  const tamValor = baixo ? 24 : deitado ? limitar(H * .068, 30, 42) : limitar(H * .068, 24, 32);
   const alvos = marcas.map(m => {
     const v = preco(m.p);
     const [fx, fy] = pos[m.p.categoria];
     // A área do nó acompanha o preço.
     const r = v === null ? Rm * .35 : Math.max(7, Rm * Math.sqrt(v / maior));
     const x = W * fx, y = H * fy;
-    const lx = x, base = y + r + (baixo ? 17 : 24);
+    const lx = x, base = y + r + (baixo ? 18 : 25);
     return {
       x, y, w: r * 2, h: r * 2, r, o: m.p.principal ? 1 : 0,
-      txt: { nome: [lx, base], valor: [lx, base + tamValor + 1], real: [lx, base + tamValor + 20], ancora: 'middle', tam: v === null ? 15 : tamValor, titulo: m.c.nome }
+      txt: { nome: [lx, base], valor: [lx, base + tamValor * .74 + 8], real: [lx, base + tamValor * .74 + 27], ancora: 'middle', tam: v === null ? 15 : tamValor, titulo: m.c.nome }
     };
   });
   return { t, alvos };
 }
 
 function disporBarras() {
-  const marg = limitar(W * .03, 16, 40), topo = H < 300 ? 32 : 40;
+  const marg = limitar(W * .03, 16, 40), topo = H < 300 ? 38 : 52;
   const larg = W - marg * 2, x0 = marg;
   const fila = [...marcas].sort((a, b) => (preco(a.p) ?? Infinity) - (preco(b.p) ?? Infinity));
   const passo = (H - topo - 4) / fila.length, apertado = passo < 40;
-  const tam = apertado ? 15 : limitar(passo * .24, 17, 24);
-  const alt = apertado ? Math.max(6, passo - 24) : limitar(passo * .34, 12, 34);
-  const comReal = livre ? larguraTexto('R$ 00.000', 14, 500) + 10 : 0;
+  const tam = apertado ? 18 : limitar(passo * .32, 22, 36);
+  const alt = apertado ? Math.max(6, passo - 24) : limitar(passo * .3, 12, 30);
+  const comReal = livre ? larguraTexto('R$ 00.000', 14, 400) + 10 : 0;
   const util = larg - larguraTexto('€ 0.000', tam, 700) - 12 - comReal;
   const alvos = marcas.map(m => {
     const i = fila.indexOf(m), v = preco(m.p);
@@ -180,7 +185,7 @@ function disporBarras() {
 
 function disporLinhas() {
   const estreito = W < 600;
-  const e = (estreito ? 0 : limitar(W * .03, 16, 40)) + 46, d = estreito ? 138 : 170;
+  const e = (estreito ? 0 : limitar(W * .03, 16, 40)) + 46, d = Math.ceil(larguraTexto('Madeira serrada', estreito ? 13 : 15, 600)) + (estreito ? 24 : 54);
   const topo = 44, base = H - 30;
   const o0 = edicoes[0].ordem, o1 = atual.ordem;
   const pico = Math.max(...edicoes.flatMap(ed => principais.map(p => preco(p, ed) || 0)));
@@ -191,7 +196,7 @@ function disporLinhas() {
   linhas = { X, Y, e, d, topo, base, teto, passoY, o0, o1 };
 
   // Rótulos no fim das linhas, afastados para não se sobrepor.
-  const bloco = livre ? 52 : 36;
+  const bloco = livre ? 58 : 42;
   let piso = base + 14;
   const yRot = new Map();
   marcas.filter(m => m.p.principal).sort((a, b) => (preco(a.p) || 0) - (preco(b.p) || 0)).forEach(m => {
@@ -201,16 +206,16 @@ function disporLinhas() {
     piso = y - bloco - 2;
   });
   const alvos = marcas.map(m => {
-    const v = preco(m.p), y = Y(v || 0), x = W - d, yb = yRot.get(m) ?? y, lx = x + 14;
-    const yV = livre ? yb - 16 : yb;
+    const v = preco(m.p), y = Y(v || 0), x = W - d, yb = yRot.get(m) ?? y, lx = x + 13;
+    const yV = livre ? yb - 18 : yb;
     return {
       x, y, w: 12, h: 12, r: 6, o: m.p.principal && v !== null ? 1 : 0, soTexto: m.p.principal,
-      txt: { nome: [lx, yV - 20], valor: [lx, yV - 2], real: [lx, yb], ancora: 'start', tam: v === null ? 14 : 17, titulo: m.c.nome }
+      txt: { nome: [lx, yV - 25], valor: [lx, yV - 2], real: [lx, yb], ancora: 'start', tam: v === null ? 16 : 24, titulo: m.c.nome }
     };
   });
   return { t: marcaDagua(), alvos };
 }
-const marcaDagua = () => ({ x: W * .8, y: H * .72, r: Math.min(W, H) * .5, o: .07 });
+const marcaDagua = () => ({ x: W * .8, y: H * .72, r: Math.min(W, H) * .56, o: .13 });
 const DISPOR = { raiz: disporRaiz, barras: disporBarras, linhas: disporLinhas };
 
 /* ---------- Raízes ---------- */
@@ -230,9 +235,9 @@ const caminhoRaiz = (a, b, c, d, w0, w1, ate = 1) => {
   return 'M' + esq.join('L') + 'L' + dir.join('L') + 'Z';
 };
 const ponto = (a, b, c, d, t) => [0, 1].map(k => { const u = 1 - t; return u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]; });
-const soltas = svg('path', { fill: '#0c3733', 'fill-opacity': .16 }, gRaizes);
-const finas = svg('path', { fill: '#0c3733', 'fill-opacity': .32 }, gRaizes);
-const mestras = svg('path', { fill: '#0c3733' }, gRaizes);
+const soltas = svg('path', { fill: '#593623', 'fill-opacity': .16 }, gRaizes);
+const finas = svg('path', { fill: '#593623', 'fill-opacity': .4 }, gRaizes);
+const mestras = svg('path', { fill: '#593623' }, gRaizes);
 
 function desenharSoltas(g) {
   // Raízes curtas em volta do tronco, sem dado associado: só desenho.
@@ -316,7 +321,7 @@ let trans = 1;          // 0 a 1, entre modos
 
 function textos(m) {
   const { txt, soTexto, o } = m.para, v = preco(m.p), por = (el, [x, y], tam) => set(el, { x, y, 'text-anchor': txt.ancora, 'font-size': tam });
-  por(m.nome, txt.nome, H < 300 ? 13 : 15);
+  por(m.nome, txt.nome, modo === 'linhas' && W < 600 || H < 300 ? 13 : modo === 'barras' && W < 600 ? 14 : 15);
   por(m.valor, txt.valor, txt.tam);
   por(m.real, txt.real, 14);
   m.nome.textContent = txt.titulo;
@@ -442,7 +447,7 @@ const linhaCartao = (nome, detalhe, v) => {
   const li = html('li'), a = html('span', nome), b = html('span');
   if (detalhe) a.append(html('small', detalhe));
   b.append(html('b', euros(v)));
-  if (livre && v !== null) b.append(html('small', reais(v)));
+  if (livre && v !== null) b.append(html('em', reais(v)));
   li.append(a, b);
   return li;
 };
@@ -609,6 +614,7 @@ function trocar(novo) {
   if (novo === modo) return;
   fecharCartao();
   modo = novo;
+  cena.classList.toggle('agua', modo !== 'raiz');
   intro = 1;
   gTronco.classList.remove('crescer');
   marcarModo();

@@ -8,8 +8,8 @@ window.PAINEL_CONFIG = {
     fonte: "PTAX venda, Banco Central"
   },
 
-  // Exemplo: "imagens/logo-ibf.svg"
-  logo: "",
+  // Versão reduzida do Manual da Marca, tirada do guia em PDF. Troque pelo SVG oficial.
+  logo: "imagens/logo-ibf-reduzida.png",
 
   formulario: {
     // Endereço que recebe o cadastro (POST com os campos nome, email e telefone).

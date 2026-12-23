@@ -16,7 +16,7 @@ window.PAINEL_DADOS = {
     { id: "serradaIvorensisEstufa", categoria: "serrada",
       nome: "Serrada de Ivorensis, seca em estufa", origem: "Gana", qualidade: "FAS, seca em estufa" },
     { id: "lamina", categoria: "lamina", principal: true,
-      nome: "Lâmina fatiada de mogno", origem: "Gana", qualidade: "Lâmina fatiada de face" }
+      nome: "Lâmina faqueada de mogno", origem: "Gana", qualidade: "Face, faqueada" }
   ],
 
   edicoes: [
