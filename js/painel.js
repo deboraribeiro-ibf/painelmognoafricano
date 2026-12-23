@@ -100,12 +100,9 @@ const anel = ano => {
 };
 {
   const por = (d, classe, ano) => { svg('path', { d, class: 'anel ' + classe }, gTronco).style.animationDelay = ano * 36 + 'ms'; };
-  por(contorno(BORDA.map(r => r + 3.4)), 'casca', ANOS);
+  por(contorno(BORDA.map(r => r + 2)), 'casca', ANOS);
   for (let ano = ANOS; ano >= 1; ano--) por(contorno(anel(ano)), ano > ANOS_CERNE ? 'alburno' : 'cerne', ano);
   svg('circle', { r: .9, class: 'medula' }, gTronco);
-  // O mesmo desenho, em linha, no fundo do topo.
-  const fundo = $('aneis');
-  for (let ano = 1; ano <= ANOS + 6; ano++) svg('path', { d: contorno(ano <= ANOS ? anel(ano) : BORDA.map(r => r * (1 + (ano - ANOS) * .07))) }, fundo);
 }
 
 /* ---------- Marcas: um retângulo arredondado por produto, que muda de forma entre os modos ---------- */
@@ -144,8 +141,8 @@ function disporRaiz() {
     ? { tora: [.11, .27], serrada: [.27, .56], lamina: [.8, .38] }
     : deitado
     ? { tora: [.22, .2], serrada: [.2, baixo ? .62 : .64], lamina: [.79, baixo ? .38 : .42] }
-    : { tora: [.16, .62], serrada: [.47, .74], lamina: [.81, .58] };
-  const Rm = deitado ? Math.min(H * .17, W * .1) : Math.min(W * .14, H * .115);
+    : { tora: [.16, .62], serrada: [.47, H < 330 ? .67 : .74], lamina: [.81, .58] };
+  const Rm = deitado ? Math.min(H * .14, W * .085) : Math.min(W * .125, H * .1);
   const tamValor = baixo ? 24 : deitado ? limitar(H * .068, 30, 42) : limitar(H * .068, 24, 32);
   const alvos = marcas.map(m => {
     const v = preco(m.p);
@@ -168,13 +165,13 @@ function disporBarras() {
   const fila = [...marcas].sort((a, b) => (preco(a.p) ?? Infinity) - (preco(b.p) ?? Infinity));
   const passo = (H - topo - 4) / fila.length, apertado = passo < 40;
   const tam = apertado ? 18 : limitar(passo * .32, 22, 36);
-  const alt = apertado ? Math.max(6, passo - 24) : limitar(passo * .3, 12, 30);
+  const alt = apertado ? Math.min(8, Math.max(5, passo - 24)) : limitar(passo * .15, 8, 16);
   const comReal = livre ? larguraTexto('R$ 00.000', 14, 400) + 10 : 0;
   const util = larg - larguraTexto('€ 0.000', tam, 700) - 12 - comReal;
   const alvos = marcas.map(m => {
     const i = fila.indexOf(m), v = preco(m.p);
     const w = v === null ? 0 : util * v / maior, y0 = topo + passo * i;
-    const y = y0 + 20 + alt / 2, xv = x0 + w + (w ? 10 : 0);
+    const y = y0 + Math.max(20 + alt / 2, 16 + tam * .5), xv = x0 + w + (w ? 10 : 0);
     return {
       x: x0 + w / 2, y, w, h: alt, r: Math.min(4, alt / 2), o: 1,
       txt: { nome: [x0, y0 + 13], valor: [xv, y + tam * .35], real: [xv + larguraTexto(euros(v), tam, 700) + 10, y + tam * .35], ancora: 'start', tam: v === null ? 15 : tam, titulo: m.p.nome }
@@ -189,7 +186,7 @@ function disporLinhas() {
   const topo = 44, base = H - 30;
   const o0 = edicoes[0].ordem, o1 = atual.ordem;
   const pico = Math.max(...edicoes.flatMap(ed => principais.map(p => preco(p, ed) || 0)));
-  const passoY = [100, 200, 250, 500, 1000, 2000].find(s => pico / s <= 4) || Math.ceil(pico / 4000) * 1000;
+  const passoY = [100, 200, 250, 500, 1000, 2000].find(s => pico / s <= 2) || Math.ceil(pico / 2000) * 1000;
   const teto = Math.ceil(pico / passoY) * passoY;
   const X = ed => mistura(e, W - d, (ed.ordem - o0) / (o1 - o0));
   const Y = v => mistura(base, topo, v / teto);
@@ -209,13 +206,13 @@ function disporLinhas() {
     const v = preco(m.p), y = Y(v || 0), x = W - d, yb = yRot.get(m) ?? y, lx = x + 13;
     const yV = livre ? yb - 18 : yb;
     return {
-      x, y, w: 12, h: 12, r: 6, o: m.p.principal && v !== null ? 1 : 0, soTexto: m.p.principal,
+      x, y, w: 10, h: 10, r: 5, o: m.p.principal && v !== null ? 1 : 0, soTexto: m.p.principal,
       txt: { nome: [lx, yV - 25], valor: [lx, yV - 2], real: [lx, yb], ancora: 'start', tam: v === null ? 16 : 24, titulo: m.c.nome }
     };
   });
   return { t: marcaDagua(), alvos };
 }
-const marcaDagua = () => ({ x: W * .8, y: H * .72, r: Math.min(W, H) * .56, o: .13 });
+const marcaDagua = () => ({ x: W * .8, y: H * .72, r: Math.min(W, H) * .56, o: .08 });
 const DISPOR = { raiz: disporRaiz, barras: disporBarras, linhas: disporLinhas };
 
 /* ---------- Raízes ---------- */
@@ -235,21 +232,9 @@ const caminhoRaiz = (a, b, c, d, w0, w1, ate = 1) => {
   return 'M' + esq.join('L') + 'L' + dir.join('L') + 'Z';
 };
 const ponto = (a, b, c, d, t) => [0, 1].map(k => { const u = 1 - t; return u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]; });
-const soltas = svg('path', { fill: '#593623', 'fill-opacity': .16 }, gRaizes);
-const finas = svg('path', { fill: '#593623', 'fill-opacity': .4 }, gRaizes);
+const finas = svg('path', { fill: '#593623', 'fill-opacity': .55 }, gRaizes);
 const mestras = svg('path', { fill: '#593623' }, gRaizes);
 
-function desenharSoltas(g) {
-  // Raízes curtas em volta do tronco, sem dado associado: só desenho.
-  let d = '';
-  const { x, y, r } = tronco;
-  for (let i = 0; i < 13; i++) {
-    const a = i / 13 * Math.PI * 2 + .25 * Math.sin(i * 7), l = r * (1.45 + .5 * Math.abs(Math.sin(i * 2.7))) * (.5 + .5 * g);
-    const b = a + (i % 2 ? .22 : -.2), q = (ang, raio) => [x + Math.cos(ang) * raio, y + Math.sin(ang) * raio];
-    d += caminhoRaiz(q(a, r * .85), q(a, mistura(r, l, .4)), q(b, mistura(r, l, .7)), q(b + (i % 3 - 1) * .12, l), r * .15, .8, g || .001);
-  }
-  soltas.setAttribute('d', d);
-}
 function desenharMestras(g) {
   let dm = '', df = '';
   marcas.forEach((m, i) => {
@@ -258,12 +243,12 @@ function desenharMestras(g) {
     const ang = Math.atan2(fy - y, fx - x), L = Math.hypot(fx - x, fy - y), lado = i % 2 ? 1 : -1;
     const q = (a, raio) => [x + Math.cos(a) * raio, y + Math.sin(a) * raio];
     const a = q(ang + lado * .3, r * .8), b = q(ang + lado * .34, mistura(r, L, .42)), c = q(ang - lado * .2, mistura(r, L, .66)), d = [fx, fy];
-    dm += caminhoRaiz(a, b, c, d, r * .27, 3, g || .001);
-    [[.34, 1, .3], [.52, -1, .26], [.7, 1, .17]].forEach(([t, s, tam]) => {
+    dm += caminhoRaiz(a, b, c, d, r * .13, 1.6, g || .001);
+    [[.4, 1, .24], [.62, -1, .18]].forEach(([t, s, tam]) => {
       if (g < t) return;
       const p0 = ponto(a, b, c, d, t), p1 = ponto(a, b, c, d, t + .04), dir = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
       const comp = L * tam * limitar((g - t) * 3, 0, 1), v = (an, k) => [p0[0] + Math.cos(an) * k, p0[1] + Math.sin(an) * k];
-      df += caminhoRaiz(p0, v(dir + s * .35, comp * .35), v(dir + s * .75, comp * .7), v(dir + s * .62, comp), r * .07, .8);
+      df += caminhoRaiz(p0, v(dir + s * .35, comp * .35), v(dir + s * .75, comp * .7), v(dir + s * .62, comp), r * .025, .5);
     });
   });
   mestras.setAttribute('d', dm);
@@ -308,7 +293,7 @@ function desenharEixos() {
     }
     edicoes.forEach(ed => {
       const v = preco(p, ed);
-      if (v !== null) svg('circle', { cx: X(ed), cy: Y(v), r: 4, fill: c, stroke: '#fff', 'stroke-width': 1.5 }, gEixos);
+      if (v !== null) svg('circle', { cx: X(ed), cy: Y(v), r: 3, fill: c, stroke: '#fff', 'stroke-width': 1 }, gEixos);
     });
   });
 }
@@ -321,7 +306,7 @@ let trans = 1;          // 0 a 1, entre modos
 
 function textos(m) {
   const { txt, soTexto, o } = m.para, v = preco(m.p), por = (el, [x, y], tam) => set(el, { x, y, 'text-anchor': txt.ancora, 'font-size': tam });
-  por(m.nome, txt.nome, modo === 'linhas' && W < 600 || H < 300 ? 13 : modo === 'barras' && W < 600 ? 14 : 15);
+  por(m.nome, txt.nome, modo === 'linhas' && W < 600 || W < 350 || H < 300 ? 13 : modo === 'barras' && W < 600 ? 14 : 15);
   por(m.valor, txt.valor, txt.tam);
   por(m.real, txt.real, 14);
   m.nome.textContent = txt.titulo;
@@ -342,7 +327,7 @@ function pintar() {
   const gr = chegada((intro - .48) / .4), gn = chegada((intro - .62) / .3), gc = chegada((intro - .6) / .4);
   const raiz = modo === 'raiz' ? (trans < 1 ? k : 1) : 1 - k;
   gRaizes.setAttribute('opacity', raiz.toFixed(3));
-  if (raiz > 0) { desenharMestras(gr); if (trans < 1 || intro < 1 || !soltas.hasAttribute('d') || soltas.sujo) { desenharSoltas(gr); soltas.sujo = false; } }
+  if (raiz > 0) desenharMestras(gr);
   gEixos.setAttribute('opacity', limitar(k * 2 - 1, 0, 1).toFixed(3));
 
   marcas.forEach(m => {
@@ -353,7 +338,7 @@ function pintar() {
     set(m.forma, { x: (x - w / 2).toFixed(1), y: (y - h / 2).toFixed(1), width: w.toFixed(1), height: h.toFixed(1), rx: Math.min(a.r, w / 2, h / 2).toFixed(1), opacity: a.o.toFixed(3) });
     if (falta) set(m.forma, { fill: '#fff', stroke: m.c.cor, 'stroke-width': 2, 'stroke-dasharray': '4 4' });
     const ativo = sel === m, f = 7;
-    set(m.halo, { x: (x - w / 2 - f).toFixed(1), y: (y - h / 2 - f).toFixed(1), width: (w + f * 2).toFixed(1), height: (h + f * 2).toFixed(1), rx: (Math.min(a.r, w / 2, h / 2) + f).toFixed(1), opacity: ativo || (modo === 'raiz' && trans === 1) ? a.o : 0, 'fill-opacity': ativo ? .3 : .12 });
+    set(m.halo, { x: (x - w / 2 - f).toFixed(1), y: (y - h / 2 - f).toFixed(1), width: (w + f * 2).toFixed(1), height: (h + f * 2).toFixed(1), rx: (Math.min(a.r, w / 2, h / 2) + f).toFixed(1), opacity: ativo ? a.o : 0, 'fill-opacity': .2 });
     const vis = m.temRotulo ? limitar(k * 2 - 1, 0, 1) * gn : 0;
     m.rotulos.setAttribute('opacity', vis.toFixed(3));
     m.rotulos.setAttribute('transform', `translate(${m.dx.toFixed(1)} ${m.dy.toFixed(1)})`);
@@ -419,7 +404,6 @@ function dispor(animar) {
   troncoDe = { ...tronco }; troncoPara = t;
   marcas.forEach((m, i) => { m.para = alvos[i]; m.de = animar ? { ...m.agora } : alvos[i]; textos(m); });
   desenharEixos();
-  soltas.sujo = true;
   trans = animar && !calmo.matches ? 0 : 1;
   inicioTrans = 0;
   if (trans === 1) troncoDe = t;
@@ -457,7 +441,7 @@ function mostrarProduto(m) {
   const lista = html('ul');
   const itens = modo === 'barras' ? [m.p] : produtos.filter(p => p.categoria === m.p.categoria);
   itens.forEach(p => lista.append(linhaCartao(p.origem, p.qualidade, preco(p))));
-  abrirCartao(modo === 'barras' ? m.p.nome : m.c.nome, [lista, ...avisoReais()], m.para.x + (modo === 'barras' ? m.para.w / 2 : 0), m.para.y, modo === 'barras' ? 110 : m.para.w / 2);
+  abrirCartao(modo === 'barras' ? m.p.nome : m.c.nome, [lista, ...avisoReais()], m.para.x + (modo === 'barras' ? m.para.w / 2 : 0), m.para.y, modo === 'barras' ? 110 : Math.max(66, m.para.w / 2));
 }
 function mostrarEdicao(i) {
   selEd = limitar(i, 0, edicoes.length - 1);
