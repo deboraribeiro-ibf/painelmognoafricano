@@ -65,3 +65,8 @@ a.nav{display:inline-block;font-weight:600;font-size:15px;line-height:1.2;text-d
 
 .hero h1,.hero .sub{text-shadow:0 1px 16px rgba(0,0,0,.55)}
 @media(max-width:899px){.hero::before{background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.45) 55%,rgba(0,0,0,.2))}}
+
+/* Como é a madeira: título primeiro; tora e ficha lado a lado, ou empilhadas em telas estreitas */
+.tronco{text-align:center}.tronco .pausa{display:inline-block}
+@media(max-width:899px){.tronco{max-width:460px}.par>.tronco+div{margin-top:24px}}
+@media(max-width:599px){.ficha div{grid-template-columns:1fr;gap:4px}}
