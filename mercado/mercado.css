@@ -70,16 +70,17 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .notas{margin-top:28px}
 
 /* A matéria */
-.materia{background:var(--noite);color:var(--tabua)}.materia h2{color:var(--tabua)}
-.ficha{margin:0 0 20px}.ficha div{display:grid;gap:4px;padding:15px 0;border-top:1px solid rgba(230,211,184,.28)}.ficha dt{font-weight:600;color:#fff}.ficha dd{margin:0;font-weight:400}
+/* Fundo claro e frio: o vermelho do cerne aparece por contraste, e a casca escura ganha contorno */
+.materia{background:#e1e9e5}.materia .pausa{border-color:var(--verde);color:var(--verde)}
+.ficha{margin:0 0 20px}.ficha div{display:grid;gap:4px;padding:15px 0;border-top:1px solid rgba(12,55,51,.22)}.ficha dt{font-weight:600;color:var(--verde)}.ficha dd{margin:0;font-weight:400}
 .tronco{width:100%;max-width:640px;margin:0 auto 32px;text-align:center}
 .palco{position:relative;aspect-ratio:1;touch-action:pan-y;cursor:grab}
 .palco:active{cursor:grabbing}
 .palco img,.palco canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.palco canvas{opacity:0;filter:drop-shadow(0 22px 22px rgba(0,0,0,.55))}
+.palco canvas{opacity:0;filter:drop-shadow(0 26px 26px rgba(36,19,11,.32))}
 .vivo .palco canvas{opacity:1}
 .vivo .palco img{visibility:hidden}
-.nota{display:block;opacity:.75}
+.nota{display:block}
 .pausa{display:inline-block;min-height:44px;min-width:96px;margin-top:12px;padding:0 18px;background:none;border:1px solid var(--tabua);color:var(--tabua);border-radius:99px;font:600 14px var(--texto);cursor:pointer}
 
 /* Usos */
