@@ -69,8 +69,9 @@ No GitHub: Settings, Pages, Deploy from a branch, `main`, pasta raiz.
 Segue o guia "A evolução da marca IBF" (dezembro de 2026):
 
 - Títulos e números em Barlow Condensed Bold; textos em Montserrat. As duas têm licença aberta, na pasta `fontes`.
-- Fundo claro `#F2F4F1`, com dois anéis em verde suave atrás do tronco. Base e lâmina em verde-escuro `#0C3733`. Verde-lima `#98BD11` e vermelho folha `#B50404` só em detalhes, nunca encostados.
-- Tronco com 18 anéis, um por ano do ciclo, com o contorno do guia.
+- Fundo claro `#F2F4F1`. Base e lâmina em verde-escuro `#0C3733`. Verde-lima `#98BD11` e vermelho folha `#B50404` só em detalhes, nunca encostados.
+- Tronco em linhas finas, com 18 anéis, um por ano do ciclo, e o contorno do guia.
+- No modo Raiz, os preços ficam soltos em volta do tronco. Ao passar o mouse, tocar ou focar com o teclado, um fio cresce do preço até o tronco e a cor do mogno entra pelos anéis. O tamanho não representa o preço nesse modo; a comparação visual fica em Barras e Linhas.
 - Topo com a nova identidade (dois anéis e IBF no centro), redesenhada em curvas a partir do guia. Rodapé com o logo atual.
 - Os nós repetem o símbolo: dois anéis e um centro. A área do anel de fora acompanha o preço.
 - Passar o cursor ou o dedo pelo tronco mostra o ano de cada anel.

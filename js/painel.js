@@ -7,9 +7,9 @@ const DADOS = window.PAINEL_DADOS || { produtos: [], edicoes: [] };
 const $ = id => document.getElementById(id);
 
 const CATEGORIAS = {
-  tora:    { nome: 'Tora',            cor: '#87482a', centro: '#e5cda5', termo: 'Tronco cortado, ainda sem serrar.' },
-  serrada: { nome: 'Madeira serrada', cor: '#c08a3e', centro: '#fff', termo: 'Tora já cortada em tábuas ou pranchas.' },
-  lamina:  { nome: 'Lâmina',          cor: '#0c3733', centro: '#98bd11', termo: 'Folha fina de madeira, usada para revestir móveis e painéis.' }
+  tora:    { nome: 'Tora',            cor: '#87482a', termo: 'Tronco cortado, ainda sem serrar.' },
+  serrada: { nome: 'Madeira serrada', cor: '#c08a3e', termo: 'Tora já cortada em tábuas ou pranchas.' },
+  lamina:  { nome: 'Lâmina',          cor: '#0c3733', termo: 'Folha fina de madeira, usada para revestir móveis e painéis.' }
 };
 const TERMO_FOB = 'Preço com a carga já embarcada no porto de origem, sem frete nem seguro internacional.';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -103,7 +103,7 @@ const anel = ano => {
 };
 const aneis = [];
 {
-  const por = (d, classe, ano) => { const el = svg('path', { d, class: 'anel ' + classe }, gTronco); el.style.animationDelay = ano * 36 + 'ms'; return el; };
+  const por = (d, classe, ano) => { const el = svg('path', { d, class: 'anel ' + classe }, gTronco); el.style.animationDelay = ano * 36 + 'ms'; el.style.transitionDelay = (18 - ano) * 28 + 'ms'; return el; };
   por(contorno(BORDA.map(r => r + 2)), 'casca', ANOS);
   for (let ano = ANOS; ano >= 1; ano--) aneis[ano] = por(contorno(anel(ano)), ano > ANOS_CERNE ? 'alburno' : 'cerne', ano);
   svg('circle', { r: .9, class: 'medula' }, gTronco);
@@ -117,13 +117,11 @@ const marcas = produtos.map(p => {
   const m = {
     p, c, g,
     halo: svg('rect', { class: 'halo', fill: c.cor, 'fill-opacity': .14, stroke: c.cor, 'stroke-opacity': 0 }, g),
-    fora: svg('circle', { fill: c.cor, stroke: c.cor }, g),
-    dentro: svg('circle', { fill: 'none', stroke: '#fff', 'stroke-opacity': .55 }, g),
-    forma: svg('rect', { class: 'forma', style: `--cor:${c.cor};--centro:${c.centro}` }, g),
+    forma: svg('rect', { class: 'forma', style: `--cor:${c.cor}` }, g),
     rotulos: svg('g', {}, g),
     nome: null, valor: null, real: null,
     de: null, para: null, agora: { x: 0, y: 0, w: 0, h: 0, r: 0, o: 0, R: 0, a: 0 },
-    dx: 0, dy: 0, vx: 0, vy: 0, realce: 0
+    dx: 0, dy: 0, vx: 0, vy: 0, fio: 0
   };
   m.nome = svg('text', { class: 'nome' }, m.rotulos);
   m.valor = svg('text', { class: 'valor' }, m.rotulos);
@@ -137,36 +135,29 @@ const larguraTexto = (() => {
   const TEXTO = 'Montserrat, sans-serif', NUMERO = '"Barlow Condensed", sans-serif';
   return (t, tam, peso) => { ctx.font = `${peso} ${tam}px ${peso === 700 ? NUMERO : TEXTO}`; return ctx.measureText(t).width; };
 })();
-let tronco = { x: 0, y: 0, r: 0, o: 1, terra: 0, arvore: 0 }, troncoDe = null, troncoPara = null, linhas = null;
+let tronco = { x: 0, y: 0, r: 0, o: 1 }, troncoDe = null, troncoPara = null, linhas = null;
 
+const soNumeros = () => modo === 'raiz';
+const deitada = () => W > H * (W < 600 ? 1.35 : 1.1);
+// Em repouso, só os números. O fio nasce no número (ini) e cresce até o tronco.
+const numero = (m, x, y, tam, lado) => {
+  const v = preco(m.p), t = v === null ? 15 : tam, yv = y + tam * .74 + 8, real = livre && v !== null, meio = larguraTexto(euros(v), t, 700) / 2;
+  return { x, y: yv, w: 0, h: 0, r: 0, R: 0, a: 0, o: 0, soTexto: m.p.principal,
+    ini: lado ? [x + lado * (meio + 16), yv - tam * .35] : [x, y - 24],
+    caixa: [x - Math.max(meio, larguraTexto(m.c.nome, 15, 600) / 2) - 12, y - 22, 0, (real ? yv + 27 : yv + 10) - y + 22],
+    txt: { nome: [x, y], valor: [x, yv], real: [x, yv + 22], ancora: 'middle', tam: t, titulo: m.c.nome } };
+};
 function disporRaiz() {
-  const deitado = W > H * (W < 600 ? 1.35 : 1.1), baixo = H < 300;
-  const R = deitado ? Math.min(H * .27, W * .16) : Math.min(W * .27, H * .19);
-  const cy = deitado ? H * .5 : H * .29;
-  // Anel de fora, a terra; anel de dentro, a árvore.
-  const terra = Math.min(R * 1.8, cy - 3), t = { x: W / 2, y: cy, r: R, o: 1, terra, arvore: (R + terra) / 2 };
-  const pos = deitado && baixo && W > 600
-    ? { tora: [.11, .27], serrada: [.27, .56], lamina: [.8, .38] }
-    : deitado
-    ? { tora: [.22, .2], serrada: [.2, baixo ? .62 : .64], lamina: [.79, baixo ? .38 : .42] }
-    : { tora: [.16, .62], serrada: [.47, H < 360 ? .68 : .74], lamina: [.81, .58] };
-  const Rm = deitado ? Math.min(H * .15, W * .09) : Math.min(W * .13, H * .105);
-  const tamValor = baixo ? 24 : deitado ? limitar(H * .068, 30, 42) : limitar(H * .068, 24, 32);
-  const alvos = marcas.map(m => {
-    const v = preco(m.p);
-    const [fx, fy] = pos[m.p.categoria];
-    // Cada nó repete o símbolo: dois anéis e um centro. A área do anel de fora acompanha o preço.
-    const r = v === null ? Rm * .35 : Math.max(14, Rm * Math.sqrt(v / maior));
-    const x = W * fx, y = H * fy;
-    const lx = x, base = y + r + (baixo ? 18 : 25);
-    return {
-      x, y, w: r * .84, h: r * .84, r: r * .42, R: r, a: 1, o: m.p.principal ? 1 : 0,
-      txt: { nome: [lx, base], valor: [lx, base + tamValor * .74 + 8], real: [lx, base + tamValor * .74 + 27], ancora: 'middle', tam: v === null ? 15 : tamValor, titulo: m.c.nome }
-    };
-  });
-  return { t, alvos };
+  const d = deitada(), r = d ? Math.min(H * .33, W * (W < 600 ? .11 : .17)) : Math.min(W * .29, H * .19), cy = d ? H * .5 : Math.max(H * .27, r + 40);
+  const tam = d ? limitar(H * .1, 26, 56) : limitar(H * .08, 28, 40);
+  const alt = tam * .74 + 8 + (livre ? 26 : 6), fx = W < 600 ? .2 : .27;
+  const pos = d ? { tora: [fx, Math.max(H * .2, 58), 1], serrada: [fx, Math.min(H * .64, H - alt - 6), 1], lamina: [1 - fx, H * .5 - alt * .4, -1] }
+    : { tora: [.19, .64, 0], serrada: [.5, .78, 0], lamina: [.82, .64, 0] };
+  // Tela baixa, como celular deitado: os dois da esquerda ficam lado a lado.
+  if (d && W >= 600 && H < 58 + alt * 2 + 30) { const y = Math.max(58, H * .5 - alt * .4); pos.tora = [.12, y, 1]; pos.serrada = [.3, y, 1]; pos.lamina = [.75, y, -1]; }
+  const alvos = marcas.map(m => { const [x, y, l] = pos[m.p.categoria]; return numero(m, W * x, d ? y : Math.min(H * y, H - alt - 30), tam, l); });
+  return { t: { x: W / 2, y: cy, r, o: 1 }, alvos };
 }
-
 function disporBarras() {
   const marg = limitar(W * .03, 16, 40), topo = H < 300 ? 38 : 52;
   const larg = W - marg * 2, x0 = marg;
@@ -220,50 +211,35 @@ function disporLinhas() {
   });
   return { t: marcaDagua(), alvos };
 }
-const marcaDagua = () => { const r = Math.min(W, H) * .56; return { x: W * .8, y: H * .72, r, o: .12, terra: r * 1.08, arvore: r * .74 }; };
+const marcaDagua = () => { const r = Math.min(W, H) * .56; return { x: W * .8, y: H * .72, r, o: .12 }; };
 const DISPOR = { raiz: disporRaiz, barras: disporBarras, linhas: disporLinhas };
 
-/* ---------- Raízes ---------- */
-const caminhoRaiz = (a, b, c, d, w0, w1, ate = 1) => {
-  // Curva de Bézier com espessura que afina até a ponta.
-  const n = 16, esq = [], dir = [];
-  for (let i = 0; i <= n; i++) {
-    const t = i / n * ate, u = 1 - t;
-    const x = u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0];
-    const y = u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1];
-    const tx = 3 * u * u * (b[0] - a[0]) + 6 * u * t * (c[0] - b[0]) + 3 * t * t * (d[0] - c[0]);
-    const ty = 3 * u * u * (b[1] - a[1]) + 6 * u * t * (c[1] - b[1]) + 3 * t * t * (d[1] - c[1]);
-    const l = Math.hypot(tx, ty) || 1, w = (w1 + (w0 - w1) * Math.pow(1 - t, 1.7)) / 2;
-    esq.push((x - ty / l * w).toFixed(1) + ' ' + (y + tx / l * w).toFixed(1));
-    dir.unshift((x + ty / l * w).toFixed(1) + ' ' + (y - tx / l * w).toFixed(1));
-  }
-  return 'M' + esq.join('L') + 'L' + dir.join('L') + 'Z';
-};
-const ponto = (a, b, c, d, t) => [0, 1].map(k => { const u = 1 - t; return u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]; });
-const aTerra = svg('circle', { class: 'terra' }, $('campo')), aArvore = svg('circle', { class: 'arvore' }, $('campo'));
-const finas = svg('path', { fill: '#593623', 'fill-opacity': .55 }, gRaizes);
-const mestras = svg('path', { fill: '#593623' }, gRaizes);
-
-function desenharMestras(g) {
-  let dm = '', df = '';
+/* ---------- Fios: ligam o número ao tronco ---------- */
+const fios = marcas.map(m => svg('path', { fill: 'none', 'stroke-width': 2, 'stroke-linecap': 'round', pathLength: 1 }, gRaizes));
+const pontos = marcas.map(() => svg('circle', { fill: '#87482a', r: 0 }, gRaizes));
+function desenharFios() {
+  const { x, y, r } = tronco, deitado = deitada();
+  let ligado = false;
   marcas.forEach((m, i) => {
-    if (!m.p.principal) return;
-    const { x, y, r } = tronco, fx = m.agora.x + m.dx, fy = m.agora.y + m.dy;
-    const ang = Math.atan2(fy - y, fx - x), L = Math.hypot(fx - x, fy - y), lado = i % 2 ? 1 : -1;
-    const q = (a, raio) => [x + Math.cos(a) * raio, y + Math.sin(a) * raio];
-    const a = q(ang + lado * .3, r * .8), b = q(ang + lado * .34, mistura(r, L, .42)), c = q(ang - lado * .2, mistura(r, L, .66)), d = [fx, fy];
-    dm += caminhoRaiz(a, b, c, d, r * .13, 1.6, g || .001);
-    [[.4, 1, .24], [.62, -1, .18]].forEach(([t, s, tam]) => {
-      if (g < t) return;
-      const p0 = ponto(a, b, c, d, t), p1 = ponto(a, b, c, d, t + .04), dir = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
-      const comp = L * tam * limitar((g - t) * 3, 0, 1), v = (an, k) => [p0[0] + Math.cos(an) * k, p0[1] + Math.sin(an) * k];
-      df += caminhoRaiz(p0, v(dir + s * .35, comp * .35), v(dir + s * .75, comp * .7), v(dir + s * .62, comp), r * .025, .5);
-    });
+    const f = fios[i], ini = m.para && m.para.ini;
+    if (!ini || !m.fio || modo !== 'raiz') { f.setAttribute('d', ''); pontos[i].setAttribute('r', 0); return; }
+    const fx = ini[0] + m.dx, fy = ini[1] + m.dy, c = m.p.categoria, n = v => v.toFixed(1), g2 = suave(m.fio);
+    const em = an => { const ra = r * BORDA[(Math.round(an / 10) + 36) % 36] / 100; return [x + Math.cos(an * Math.PI / 180) * ra, y + Math.sin(an * Math.PI / 180) * ra]; };
+    let a, b, q;
+    if (deitado) {
+      // Chega na tangente, como um anel que se desenrola.
+      a = em(c === 'serrada' ? 90 : 270);
+      const d = fx - a[0]; b = [a[0] + d * .5, a[1]]; q = [fx - d * .5, fy];
+    } else {
+      a = em({ tora: 180, serrada: 90, lamina: 0 }[c]);
+      const h = fy - a[1]; b = [a[0], a[1] + h * .5]; q = [fx, fy - h * .5];
+    }
+    set(f, { d: `M${n(fx)} ${n(fy)}C${n(q[0])} ${n(q[1])} ${n(b[0])} ${n(b[1])} ${n(a[0])} ${n(a[1])}`, stroke: '#87482a', 'stroke-dasharray': m.fio < 1 ? `${g2.toFixed(4)} 2` : 'none' });
+    set(pontos[i], { cx: n(fx), cy: n(fy), r: n(3.5 * Math.min(1, m.fio * 5)) });
+    if (sel === m && m.fio > .88) ligado = true;
   });
-  mestras.setAttribute('d', dm);
-  finas.setAttribute('d', df);
+  gTronco.classList.toggle('ligado', ligado);
 }
-
 /* ---------- Eixos do modo Linhas ---------- */
 let gCursor = null;
 function desenharEixos() {
@@ -333,31 +309,22 @@ function pintar() {
   const k = suave(trans);
   if (troncoPara) for (const c in troncoPara) tronco[c] = mistura(troncoDe[c], troncoPara[c], k);
   set(gTronco, { transform: `translate(${tronco.x.toFixed(1)} ${tronco.y.toFixed(1)}) scale(${(tronco.r / 100).toFixed(4)})`, opacity: tronco.o.toFixed(3) });
-  const surge = chegada((intro - .1) / .6);
-  set(aTerra, { cx: tronco.x, cy: tronco.y, r: tronco.terra * surge });
-  set(aArvore, { cx: tronco.x, cy: tronco.y, r: tronco.arvore * surge });
-  const gr = chegada((intro - .48) / .4), gn = chegada((intro - .62) / .3), gc = chegada((intro - .6) / .4);
-  const raiz = modo === 'raiz' ? (trans < 1 ? k : 1) : 1 - k;
-  gRaizes.setAttribute('opacity', raiz.toFixed(3));
-  if (raiz > 0) desenharMestras(gr);
+  const gn = chegada((intro - .62) / .3), gc = chegada((intro - .6) / .4);
+  desenharFios();
   gEixos.setAttribute('opacity', limitar(k * 2 - 1, 0, 1).toFixed(3));
 
   marcas.forEach(m => {
     const a = m.agora;
     for (const c of ['x', 'y', 'w', 'h', 'r', 'o', 'R', 'a']) a[c] = mistura(m.de[c], m.para[c], k);
     const x = a.x + m.dx, y = a.y + m.dy, w = a.w * gn, h = a.h * gn;
-    const falta = preco(m.p) === null;
-    set(m.forma, { x: (x - w / 2).toFixed(1), y: (y - h / 2).toFixed(1), width: w.toFixed(1), height: h.toFixed(1), rx: Math.min(a.r, w / 2, h / 2).toFixed(1), opacity: a.o.toFixed(3) });
-    if (falta) { m.forma.setAttribute('opacity', 0); set(m.fora, { fill: '#f2f4f1', 'stroke-dasharray': '4 4' }); }
-    const R = a.R * gn, traco = limitar(a.R * .07, 1.5, 5);
-    set(m.fora, { cx: x.toFixed(1), cy: y.toFixed(1), r: Math.max(0, R - traco / 2).toFixed(1), 'stroke-width': traco, opacity: (a.o * a.a).toFixed(3) });
-    set(m.dentro, { cx: x.toFixed(1), cy: y.toFixed(1), r: (R * .71).toFixed(1), 'stroke-width': traco, opacity: falta ? 0 : (a.o * a.a).toFixed(3) });
-    const ativo = sel === m, f = 7, lw = mistura(w, R * 2, a.a), lh = mistura(h, R * 2, a.a);
-    set(m.halo, { x: (x - lw / 2 - f).toFixed(1), y: (y - lh / 2 - f).toFixed(1), width: (lw + f * 2).toFixed(1), height: (lh + f * 2).toFixed(1), rx: (Math.min(mistura(a.r, R, a.a), lw / 2, lh / 2) + f).toFixed(1), opacity: ativo ? a.o : 0, 'fill-opacity': .2 });
+    set(m.forma, { x: (x - w / 2).toFixed(1), y: (y - h / 2).toFixed(1), width: w.toFixed(1), height: h.toFixed(1), rx: Math.min(a.r, w / 2, h / 2).toFixed(1), opacity: preco(m.p) === null ? 0 : a.o.toFixed(3) });
+    const ativo = sel === m, f = 7, lw = w, lh = h;
+    set(m.halo, { x: (x - lw / 2 - f).toFixed(1), y: (y - lh / 2 - f).toFixed(1), width: (lw + f * 2).toFixed(1), height: (lh + f * 2).toFixed(1), rx: (Math.min(a.r, lw / 2, lh / 2) + f).toFixed(1), opacity: ativo ? a.o : 0, 'fill-opacity': .2 });
+    if (soNumeros() && m.para.caixa) { const [cx, cy, , ch] = m.para.caixa, meia = m.para.x - cx; set(m.halo, { x: cx + m.dx, y: cy + m.dy, width: meia * 2, height: ch, rx: 8, opacity: ativo ? 1 : 0, 'fill-opacity': 0 }); }
     const vis = m.temRotulo ? limitar(k * 2 - 1, 0, 1) * gn : 0;
     m.rotulos.setAttribute('opacity', vis.toFixed(3));
     m.rotulos.setAttribute('transform', `translate(${m.dx.toFixed(1)} ${m.dy.toFixed(1)})`);
-    m.g.setAttribute('opacity', sel && !ativo && modo === 'barras' ? .5 : 1);
+    m.g.setAttribute('opacity', sel && !ativo ? modo === 'barras' ? .5 : soNumeros() ? .28 : 1 : 1);
     if (m.temRotulo) { const v = preco(m.p); m.valor.textContent = v === null ? FALTA : euros(v * gc); }
   });
 }
@@ -381,6 +348,9 @@ function passo(agora) {
   }
   let vivo = intro < 1 || trans < 1;
   marcas.forEach((m, i) => {
+    // O fio cresce em 0,8 s e se recolhe mais rápido.
+    const alvo = soNumeros() && sel === m ? 1 : 0;
+    if (m.fio !== alvo) { m.fio = calmo.matches ? alvo : limitar(m.fio + (alvo ? dt / 48 : -dt / 22), 0, 1); vivo = true; }
     let ax = 0, ay = 0;
     if (modo === 'raiz' && m.p.principal && !calmo.matches) {
       if (arrasto && arrasto.m === m && arrasto.moveu) {
@@ -388,7 +358,7 @@ function passo(agora) {
         return;
       }
       // Balanço leve e atração do cursor.
-      ax = Math.sin(agora / 1900 + i * 2) * 2.2; ay = Math.cos(agora / 2300 + i * 1.4) * 2.2;
+      ax = Math.sin(agora / 1900 + i * 2) * 4.5; ay = Math.cos(agora / 2300 + i * 1.4) * 4.5;
       if (ponteiro.dentro) {
         const px = ponteiro.x - m.para.x, py = ponteiro.y - m.para.y, dist = Math.hypot(px, py) || 1;
         const forca = 14 * Math.exp(-dist / 240) * Math.min(1, dist / 30);
@@ -457,6 +427,16 @@ function mostrarProduto(m) {
   const itens = modo === 'barras' ? [m.p] : produtos.filter(p => p.categoria === m.p.categoria);
   itens.forEach(p => lista.append(linhaCartao(p.origem, p.qualidade, preco(p))));
   abrirCartao(modo === 'barras' ? m.p.nome : m.c.nome, [lista, ...avisoReais()], m.para.x + (modo === 'barras' ? m.para.w / 2 : 0), m.para.y, modo === 'barras' ? 110 : Math.max(66, m.para.R));
+  posicionarCartao(m);
+}
+// Largura livre do lado de fora do número: sem ela, o cartão só abre no segundo toque.
+const cabeCartao = () => W >= 1260 && H >= 300;
+function posicionarCartao(m) {
+  if (!soNumeros() || !cabeCartao()) return;
+  const [cx, cy, , ch] = m.para.caixa, cw = cartao.offsetWidth, alt = cartao.offsetHeight, meia = m.para.x - cx;
+  const x = m.p.categoria === 'lamina' ? m.para.x + meia + 12 : cx - cw - 12, y = cy + ch / 2 - alt / 2;
+  cartao.style.left = limitar(x, 8, W - cw - 8) + 'px';
+  cartao.style.top = limitar(y, 40, Math.max(40, H - alt - 6)) + 'px';
 }
 function mostrarEdicao(i) {
   selEd = limitar(i, 0, edicoes.length - 1);
@@ -498,15 +478,17 @@ gTronco.addEventListener('keydown', e => {
   marcarAno(limitar(anoAtivo + s, 1, ANOS));
 });
 
-let esperaEvento = 0;
+let esperaEvento = 0, esperaCartao = 0;
 function destacar(m, via) {
   if (m && anoAtivo) marcarAno(0);
   if (sel === m) return;
   sel = m;
   clearTimeout(esperaEvento);
+  clearTimeout(esperaCartao);
   if (m) {
     dica.style.opacity = 0;
-    mostrarProduto(m);
+    if (!soNumeros()) mostrarProduto(m);
+    else { cartao.hidden = true; if (cabeCartao()) esperaCartao = setTimeout(() => { if (sel === m && !(arrasto && arrasto.moveu)) mostrarProduto(m); }, calmo.matches ? 0 : 850); }
     esperaEvento = setTimeout(() => rastrear('painel_interacao_preco', { produto: m.p.id, modo, via }), 400);
   } else fecharCartao();
   pedir();
@@ -515,7 +497,7 @@ function fecharCartao() {
   cartao.hidden = true;
   if (anoAtivo) { aneis[anoAtivo].classList.remove('ano'); anoAtivo = 0; }
   sel = null; selEd = null;
-  clearTimeout(esperaEvento);
+  clearTimeout(esperaEvento); clearTimeout(esperaCartao);
   if (gCursor) gCursor.setAttribute('visibility', 'hidden');
   pedir();
 }
@@ -528,8 +510,12 @@ function achar() {
   let melhor = null, menor = Infinity;
   marcas.forEach(m => {
     const a = m.para;
-    if (!a.o) return;
+    if (!a.o && !(soNumeros() && a.soTexto)) return;
     let d;
+    if (soNumeros()) {
+      const [cx, cy, , ch] = a.caixa, px = x - m.dx, py = y - m.dy;
+      d = Math.abs(px - a.x) < a.x - cx + 8 && py > cy - 8 && py < cy + ch + 8 ? Math.hypot(px - a.x, py - a.y) : Infinity;
+    } else
     if (modo === 'barras') {
       const passoB = (H - 38) / marcas.length;
       d = Math.abs(y - (a.y - 6)) < passoB / 2 && x > a.x - a.w / 2 - 12 && x < a.x + a.w / 2 + 160 ? Math.abs(y - a.y) : Infinity;
@@ -567,13 +553,16 @@ palco.addEventListener('pointerdown', e => {
   local(e);
   ponteiro.dentro = true;
   try { palco.setPointerCapture(e.pointerId); } catch (x) { /* ponteiro já encerrado */ }
+  const jaEra = sel;
   apontar(e.pointerType);
+  if (soNumeros() && jaEra && jaEra === sel) cartao.hidden || cabeCartao() ? mostrarProduto(sel) : cartao.hidden = true;
   const m = modo === 'linhas' ? null : achar();
   arrasto = { m, x0: ponteiro.x, y0: ponteiro.y, ox: ponteiro.x - (m ? m.dx : 0), oy: ponteiro.y - (m ? m.dy : 0), moveu: false };
   clearTimeout(segurar);
   if (m) segurar = setTimeout(() => {
     segurando = true;
-    mostrarTermo(m.c.nome, m.c.termo, m.para.x, m.para.y, modo === 'raiz' ? m.para.R : m.para.w / 2);
+    mostrarTermo(m.c.nome, m.c.termo, m.para.x, m.para.y, m.para.w / 2);
+    posicionarCartao(m);
   }, 550);
   pedir();
 });
@@ -584,7 +573,7 @@ palco.addEventListener('pointermove', e => {
   if (arrasto && Math.hypot(ponteiro.x - arrasto.x0, ponteiro.y - arrasto.y0) > 8) {
     arrasto.moveu = true;
     clearTimeout(segurar);
-    if (arrasto.m && modo === 'raiz' && !segurando) fecharCartao();
+    if (arrasto.m && modo === 'raiz' && !segurando) { if (soNumeros()) { clearTimeout(esperaCartao); cartao.hidden = true; } else fecharCartao(); }
   }
   if (segurando) return;
   if (!(arrasto && arrasto.m && modo === 'raiz')) apontar(e.pointerType);
@@ -620,7 +609,7 @@ marcas.forEach(m => {
   m.g.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (e.repeat) mostrarTermo(m.c.nome, m.c.termo, m.para.x, m.para.y, modo === 'raiz' ? m.para.R : m.para.w / 2);
+      if (e.repeat) { mostrarTermo(m.c.nome, m.c.termo, m.para.x, m.para.y, m.para.w / 2); posicionarCartao(m); }
       else if (modo === 'linhas') mostrarEdicao(selEd ?? edicoes.length - 1);
       else { sel = m; mostrarProduto(m); pedir(); }
     } else if (modo === 'linhas' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -641,7 +630,7 @@ function marcarModo() {
   botoes.forEach(b => { const a = b.dataset.modo === modo; b.setAttribute('aria-checked', a); b.tabIndex = a ? 0 : -1; });
   dica.textContent = modo === 'linhas'
     ? (edicoes.some((e, i) => i && e.ordem - edicoes[i - 1].ordem > 1) ? 'Pontilhado: sem dados' : '')
-    : 'Toque para ver detalhes. Segure para entender o termo.';
+    : matchMedia('(hover:hover)').matches ? 'Passe o mouse em um preço. Clique para ver detalhes.' : 'Toque em um preço. Toque de novo para detalhes.';
   dica.style.opacity = modo === 'barras' ? 0 : 1;
   if (modo === 'linhas') { dica.style.bottom = 'auto'; dica.style.top = '9px'; dica.style.left = 'auto'; dica.style.textAlign = 'right'; }
   else dica.removeAttribute('style');
