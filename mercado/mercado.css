@@ -55,13 +55,12 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .procura .parar{position:absolute;right:20px;bottom:24px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.6);border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font:600 14px var(--texto);cursor:pointer}
 
 /* Reflorestamento */
-.silv{padding-bottom:40px}.quadro{position:relative;display:flex;align-items:flex-end;padding:260px 0 20px}.quadro>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
-.quadro>.w{margin:0 auto}.sangria figcaption{padding-top:14px}
-.etapas{list-style:none;counter-reset:e;margin:0;padding:8px 20px}
+.silv{padding-bottom:64px}.quadro{aspect-ratio:1/1}.quadro img{display:block;width:100%;height:100%;object-fit:cover;object-position:46% 50%}
+.sangria figcaption{padding-top:14px}
+.etapas{list-style:none;counter-reset:e;margin:44px 0 0;padding:0 0 0 24px;position:relative}
 /* Mais transparente que os outros painéis: a foto do plantio é a protagonista. */
-.etapas.vidro{background:rgba(9,32,29,.2);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.28);text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 14px rgba(0,0,0,.45)}
-.etapas li{counter-increment:e;display:flex;align-items:center;gap:18px;font-weight:600;font-size:16px;line-height:1.3;padding:12px 0}.etapas li+li{border-top:1px solid rgba(255,255,255,.25)}
-.etapas li::before{content:counter(e);font:700 36px/1 var(--titulo);min-width:22px}
+.etapas li{counter-increment:e;display:flex;align-items:center;gap:18px;font-weight:600;font-size:17px;line-height:1.3;padding:12px 0;color:var(--verde)}
+.etapas li::before{content:counter(e);font:700 44px/1 var(--titulo);min-width:26px}
 
 /* Blocos modulares */
 .bento{gap:16px}.bento>*,.blocos>div{grid-column:1/-1;border-radius:6px;overflow:hidden}
@@ -133,8 +132,8 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .hero .sub{grid-column:1/span 5;align-self:end}.precos{grid-column:8/span 5;align-self:end;margin-top:36px;padding:20px 24px}
 .procura h2{grid-column:1/span 6;align-self:end}.procura .vidro{grid-column:8/span 5;padding:32px}
 .grade>h2{grid-column:1/span 10}.grade>h2+p{grid-column:7/span 6;margin-bottom:64px}
-.silv{padding-bottom:56px}.quadro{min-height:100vh;min-height:100svh;padding:0 0 40px}
-.etapas{display:grid;grid-template-columns:repeat(5,1fr);padding:22px 0}.etapas li{display:block;padding:0 22px}.etapas li+li{border-top:0;border-left:1px solid rgba(255,255,255,.25)}.etapas li::before{display:block;font-size:52px;margin-bottom:10px}
+.silv{padding-bottom:110px}.quadro{aspect-ratio:16/9;max-height:100svh;width:100%}
+.etapas{display:grid;grid-template-columns:repeat(5,1fr);column-gap:var(--vao);margin-top:72px;padding:0}.etapas li{display:block;padding:24px 0 0}.etapas li::before{display:block;font-size:76px;margin-bottom:12px}
 .meio{align-items:center}.materia .tronco{grid-column:1/span 7;margin:0 auto}.materia .dados{grid-column:8/span 5}
 .historia{padding-bottom:0}.atlas{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,36vw);margin-top:0}.mapa{height:100vh}.mapa svg{inset:56px;width:calc(100% - 112px);height:calc(100% - 112px)}
 .passos{padding:0 48px}.passo{min-height:88vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .4s;padding-left:32px}.passo:not(.ativo){opacity:.45}.passo .data{font-size:clamp(56px,4.9vw,84px);white-space:nowrap}.passo h3{font-size:34px}.passo::before{top:50%}
@@ -147,10 +146,10 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 }
 
 /* Etapas: a linha percorre o ciclo e acende cada passo */
-.etapas{position:relative}.etapas::after{content:"";position:absolute;left:-1px;top:0;width:3px;height:100%;background:var(--lima);transform-origin:0 0}
-.etapas li{transition:background .3s}.etapas li::before{transition:transform .45s cubic-bezier(.2,.7,.2,1);transform-origin:0 100%}
-@media(hover:hover){.etapas li:hover{background:rgba(9,32,29,.38)}.etapas li:hover::before{transform:scale(1.35)}}
-@media(min-width:1100px){.etapas{padding:0}.etapas li{padding:22px}.etapas::after{left:0;top:-1px;width:100%;height:3px}}
+.etapas::after{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--lima);transform-origin:0 0}
+.etapas li::before{transition:transform .45s cubic-bezier(.2,.7,.2,1);transform-origin:0 100%}
+@media(hover:hover){.etapas li:hover::before{transform:scale(1.2)}}
+@media(min-width:900px){.etapas::after{width:100%;height:3px}}
 @media(max-width:359px){.painel .aneis{flex-direction:column;align-items:flex-start}}
 
 /* Desenhos dos blocos */
@@ -165,6 +164,7 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 /* Movimento: profundidade nas fotos e entrada em sequência */
 @media(prefers-reduced-motion:no-preference){
 @supports(animation-timeline:view()){.px{animation:px linear both;animation-timeline:view()}@keyframes px{from{transform:translateY(-5%) scale(1.12)}to{transform:translateY(5%) scale(1.12)}}}
+@supports(animation-timeline:view()){.quadro{animation:abrir linear both;animation-timeline:view();animation-range:entry 0% cover 45%}@keyframes abrir{from{clip-path:inset(10% 14% round 10px)}to{clip-path:inset(0 0 round 0px)}}}
 .hero h1,.hero .sub,.precos{animation:sobe .8s cubic-bezier(.2,.7,.2,1) backwards}.hero .sub{animation-delay:.12s}.precos{animation-delay:.24s}@keyframes sobe{from{opacity:0;transform:translateY(24px)}}
 .js .r>*,.js .r>.blocos>*{transition:opacity .7s,translate .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--n,0)*90ms)}
 .js .r:not(.on)>*,.js .r:not(.on)>.blocos>*{opacity:0;translate:0 28px}
@@ -183,7 +183,7 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .anima.etapas:not(.vai)::after{transform:scale(0,1)}.vai.etapas::after{animation:linhaV 3s linear backwards}@keyframes linhaV{from{transform:scaleY(0)}}@keyframes linhaH{from{transform:scaleX(0)}}
 .anima.etapas:not(.vai) li::before{opacity:.25}.vai.etapas li::before{animation:acende .5s calc(var(--e,0)*.6s) backwards}@keyframes acende{from{opacity:.25}}
 .etapas li:nth-child(2){--e:1}.etapas li:nth-child(3){--e:2}.etapas li:nth-child(4){--e:3}.etapas li:nth-child(5){--e:4}
-@media(min-width:1100px){.vai.etapas::after{animation-name:linhaH}}
+@media(min-width:900px){.vai.etapas::after{animation-name:linhaH}}
 /* 18 passos: um anel por ano */
 .anima:not(.vai) .corte img{clip-path:circle(0)}.vai .corte img{animation:cresce 2.7s steps(18,jump-start) both}@keyframes cresce{from{clip-path:circle(0)}to{clip-path:circle(52%)}}
 .vai .moeda b{animation:sai 1s .7s cubic-bezier(.6,0,.2,1) both}.vai .moeda b:last-child{animation-name:entra}@keyframes sai{from{transform:none}to{transform:translateY(-100%)}}@keyframes entra{from{transform:translateY(100%)}to{transform:none}}
