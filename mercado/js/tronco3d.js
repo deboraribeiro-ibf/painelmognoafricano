@@ -73,7 +73,7 @@
       if(cv.width!==lado_){cv.width=cv.height=lado_}
       gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
       const a=Math.cos(rx),b=Math.sin(rx),c=Math.cos(ry),d=Math.sin(ry);
-      gl.uniformMatrix3fv(um,false,[c,b*d,-a*d, 0,a,b, d,-b*c,a*c]);
+      const mat=[c,b*d,-a*d, 0,a,b, d,-b*c,a*c];gl.uniformMatrix3fv(um,false,mat);box.dispatchEvent(new CustomEvent('giro',{detail:mat}));
       pecas.forEach(m=>{gl.bindTexture(gl.TEXTURE_2D,m.tex);gl.uniform1f(up,m.plano);
         A.forEach(([k,loc])=>{gl.bindBuffer(gl.ARRAY_BUFFER,m[k]);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,k==='u'?2:3,gl.FLOAT,false,0,0)});
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);gl.drawElements(gl.TRIANGLES,m.qt,gl.UNSIGNED_SHORT,0)});

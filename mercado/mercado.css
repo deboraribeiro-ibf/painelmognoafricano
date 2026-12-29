@@ -127,7 +127,7 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .progresso{position:fixed;top:0;left:0;width:100%;height:3px;background:var(--lima);transform:scaleX(0);transform-origin:left;z-index:5;pointer-events:none}
 
 @media(max-width:599px){header img{width:132px;height:auto}header a.nav{padding-inline:16px;font-size:14px}.nb a.nav{width:100%}.precos{padding:14px 16px}.precos .lista{column-gap:14px}}
-@media(min-width:600px) and (max-width:1099px){.g{grid-template-columns:1fr 1fr}.blocos>div{grid-column:span 6}.modos,.cambio,.aneis,.reais{grid-column:span 6!important}.ficha div{grid-template-columns:1fr 2fr;gap:16px}}
+@media(min-width:600px) and (max-width:1099px){.g{grid-template-columns:1fr 1fr}.blocos>div{grid-column:span 6}.modos,.cambio,.aneis,.reais{grid-column:span 6!important}}
 @media(min-width:900px){
 :root{--lado:40px}.w{padding:0 40px}section{padding:136px 0}.hero{padding:150px 0 48px}
 .hero .sub{grid-column:1/span 5;align-self:end}.precos{grid-column:8/span 5;align-self:end;margin-top:36px;padding:20px 24px}
@@ -135,7 +135,6 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .grade>h2{grid-column:1/span 10}.grade>h2+p{grid-column:1/span 7;margin-bottom:64px}
 .silv{padding-bottom:110px}.quadro{aspect-ratio:16/9;max-height:100svh;width:100%}
 .etapas{column-gap:var(--vao);margin-top:72px}.etapas li{font-size:17px}
-.meio{align-items:center}.materia .tronco{grid-column:1/span 7;margin:0 auto}.materia .dados{grid-column:8/span 5}
 .historia{padding-bottom:0}.atlas{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,36vw);margin-top:0}.mapa{height:100vh}.mapa svg{inset:56px;width:calc(100% - 112px);height:calc(100% - 112px)}
 .passos{padding:0 48px}.passo{min-height:88vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .4s;padding-left:32px}.passo:not(.ativo){opacity:.45}.passo .data{font-size:clamp(56px,4.9vw,84px);white-space:nowrap}.passo h3{font-size:34px}.passo::before{top:50%}
 .claro>.grade>h2{grid-column:1/span 5;font-size:clamp(46px,5.6vw,88px)}.silv>.grade>h2{grid-column:1/span 11;font-size:clamp(46px,7.2vw,116px)}.faq{grid-column:7/span 6}
@@ -152,6 +151,22 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .etapas li::before{transition:transform .45s cubic-bezier(.2,.7,.2,1);transform-origin:0 100%}
 @media(hover:hover){.etapas li:hover::before{transform:scale(1.2)}}
 @media(max-width:359px){.painel .aneis{flex-direction:column;align-items:flex-start}}
+
+/* Prancha de anatomia da tora */
+.anatomia{position:relative}.linhas-tora{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.linhas-tora path{fill:none;stroke-linejoin:round}.traco{stroke:var(--verde);stroke-width:1.25}.halo{stroke:#fff;stroke-width:3.5;stroke-opacity:.6}
+.linhas-tora circle{fill:#fff;stroke:var(--verde);stroke-width:1.5}.linhas-tora text{text-anchor:middle;fill:var(--verde);font:600 14px var(--texto)}.linhas-tora .de-info circle{fill:var(--verde);stroke:#fff}.linhas-tora .num{fill:#fff;font-size:13px}
+.fio-t{transition:opacity .3s;opacity:var(--vis,1)}.foco .fio-t:not(.sim){opacity:.18}.ficha div{transition:opacity .3s,translate .7s}.foco .ficha div:not(.sim){opacity:.4}
+.sim .traco{stroke:var(--vermelho);stroke-width:2}.linhas-tora .sim circle{fill:var(--vermelho);stroke:#fff}
+.anatomia .ficha{counter-reset:p}.anatomia .ficha dt::before{counter-increment:p;content:counter(p);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:10px;border-radius:50%;background:var(--verde);color:#fff;font-size:13px}
+
+@media(min-width:900px){
+.anatomia{--tora:min(600px,45vw);display:grid;grid-template-columns:minmax(0,1fr) var(--tora) minmax(0,1fr);column-gap:36px;margin-bottom:40px}.anatomia .tronco{grid-area:1/2;margin:0}
+.anatomia .ficha{grid-area:1/1/2/4;height:var(--tora);margin:0;display:grid;grid-template-columns:subgrid;grid-template-rows:repeat(3,1fr);align-items:center;pointer-events:none;counter-reset:none}
+.anatomia .ficha div{grid-column:1;border:0;padding:0;gap:8px;text-align:right;pointer-events:auto}.anatomia .ficha div:nth-child(n+4){grid-column:3;text-align:left}.anatomia .ficha div:nth-child(3n+1){grid-row:1}.anatomia .ficha div:nth-child(3n+2){grid-row:2}.anatomia .ficha div:nth-child(3n){grid-row:3}
+.anatomia .ficha dt{font:700 clamp(24px,2.1vw,32px)/1 var(--titulo);text-transform:uppercase}.anatomia .ficha dt::before{content:none}.anatomia .ficha dd{font-size:clamp(15px,1.2vw,17px);line-height:1.5}
+.linhas-tora .num{display:none}.linhas-tora .de-info circle{fill:#fff}
+}
 
 /* Modo Raiz: a mesma linguagem do painel */
 .raiz .anel{stroke:#fff;stroke-opacity:.26;stroke-width:1;transition:stroke .6s,stroke-opacity .6s}.raiz .borda{stroke-opacity:.9;stroke-width:2}
@@ -189,6 +204,9 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .anima.etapas:not(.vai)::after{transform:scale(0,1)}.vai.etapas::after{animation:linhaH 3s linear backwards}@keyframes linhaH{from{transform:scaleX(0)}}
 .anima.etapas:not(.vai) li::before{opacity:.25}.vai.etapas li::before{animation:acende .5s calc(var(--e,0)*.6s) backwards}@keyframes acende{from{opacity:.25}}
 .etapas li:nth-child(2){--e:1}.etapas li:nth-child(3){--e:2}.etapas li:nth-child(4){--e:3}.etapas li:nth-child(5){--e:4}
+/* As linhas saem do texto e chegam na madeira */
+.anatomia .fio-t path{stroke-dasharray:1;stroke-dashoffset:1}.vista .fio-t path{stroke-dashoffset:0;transition:stroke-dashoffset 1s calc(.3s + var(--i)*.16s) cubic-bezier(.5,0,.2,1),stroke .3s}
+.anatomia .fio-t :is(circle,text){opacity:0}.vista .fio-t :is(circle,text){opacity:1;transition:opacity .4s calc(1.1s + var(--i)*.16s),fill .3s}.vista .de-parte text{transition-delay:calc(.2s + var(--i)*.16s)}
 /* 18 passos: um anel por ano */
 .anima:not(.vai) .corte img{clip-path:circle(0)}.vai .corte img{animation:cresce 2.7s steps(18,jump-start) both}@keyframes cresce{from{clip-path:circle(0)}to{clip-path:circle(52%)}}
 .vai .moeda b{animation:sai 1s .7s cubic-bezier(.6,0,.2,1) both}.vai .moeda b:last-child{animation-name:entra}@keyframes sai{from{transform:none}to{transform:translateY(-100%)}}@keyframes entra{from{transform:translateY(100%)}to{transform:none}}

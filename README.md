@@ -52,6 +52,7 @@ A LP editorial fica em `mercado`. Usa as fontes, as imagens, os preços (`dados.
 - `mercado.css`: grade de 12 colunas (`.grade`), blocos modulares (`.bento`), painéis de vidro sobre foto (`.vidro`), profundidade nas fotos (`.px`) e entrada em sequência (`.r`). As cores tiradas das fotos estão no `:root`.
 - `js/painel-lp.js`: preços da abertura e gráfico, lidos dos arquivos do painel. Ao atualizar o painel, a LP acompanha.
 - `js/historia.js` e `js/tronco3d.js`: mapa da história e fatia de tora.
+- `js/anatomia.js`: linhas que ligam a ficha da madeira aos pontos da tora e acompanham o giro.
 - Com a preferência de reduzir movimento, nada se anima. Sem JavaScript, o conteúdo editorial continua legível.
 - A página tem `noindex`. Retire essa linha quando a LP for liberada para buscadores.
 - O convite para ela aparece no painel quando os reais são liberados. Texto e link ficam em `mercado`, no `config.js`.
