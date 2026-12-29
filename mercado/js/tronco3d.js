@@ -67,7 +67,7 @@
   Promise.all([textura(TEX.face,false),textura(TEX.casca,true),relevo()]).then(([face,bk])=>{
     const pecas=[tampa(D,1,face),lado(bk),tampa(-D,-1,face)];
     const calmo=matchMedia('(prefers-reduced-motion: reduce)');
-    let rx=-.38,ry=.42,fase=Math.asin(.42/.6),parado=calmo.matches,visivel=false,arr=null,ult=0,quadro=0;
+    let rx=-.38,ry=.42,fase=Math.asin(.42/.6),parado=calmo.matches,visivel=false,arr=null,ult=0,quadro=0,atento=false;
     function desenha(){
       const lado_=Math.min(1800,Math.round(box.clientWidth*Math.min(Math.max(devicePixelRatio||1,2.5),3)));
       if(cv.width!==lado_){cv.width=cv.height=lado_}
@@ -80,11 +80,13 @@
     }
     function passo(t){
       quadro=0; const dt=Math.min(t-(ult||t),50);ult=t;
-      if(!parado&&!arr){fase+=dt*.00045;ry+=(Math.sin(fase)*.6-ry)*Math.min(dt*.003,1);rx+=(-.38+Math.sin(fase*.7)*.08-rx)*Math.min(dt*.003,1);}
+      if(!parado&&!arr&&!atento){fase+=dt*.00045;ry+=(Math.sin(fase)*.6-ry)*Math.min(dt*.003,1);rx+=(-.38+Math.sin(fase*.7)*.08-rx)*Math.min(dt*.003,1);}
       desenha(); if(visivel&&!parado)pede();
     }
     function pede(){if(!quadro)quadro=requestAnimationFrame(passo)}
     function rotulo(){bt.textContent=parado?'Girar':'Pausar'}
+    /* com o mouse sobre a peça, o giro espera: fica fácil mirar nos pontos */
+    box.addEventListener('pointerenter',e=>{atento=e.pointerType==='mouse'});box.addEventListener('pointerleave',()=>{atento=false});
     box.addEventListener('pointerdown',e=>{arr=[e.clientX,e.clientY];box.setPointerCapture(e.pointerId)});
     box.addEventListener('pointermove',e=>{if(!arr)return;ry+=(e.clientX-arr[0])*.01;rx=Math.max(-1.2,Math.min(1.2,rx+(e.clientY-arr[1])*.01));arr=[e.clientX,e.clientY];desenha()});
     const solta=()=>{if(!arr)return;arr=null;ry=Math.atan2(Math.sin(ry),Math.cos(ry));ult=0;pede()};
