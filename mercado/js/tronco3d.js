@@ -5,7 +5,7 @@
   const perto=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;perto.disconnect();
     if(typeof TEX!=='undefined')return montar();
     const s=document.createElement('script');s.src='js/tronco-tex.js';s.onload=montar;document.body.append(s)},{rootMargin:'800px'});
-  perto.observe(fig);
+  perto.observe(fig.querySelector('.palco'));
   function montar(){
   const box=fig.querySelector('.palco'), cv=box.querySelector('canvas'), bt=fig.querySelector('.pausa');
   const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});

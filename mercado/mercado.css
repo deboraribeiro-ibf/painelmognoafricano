@@ -160,13 +160,16 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .sim .traco{stroke:var(--vermelho);stroke-width:2}.linhas-tora .sim circle{fill:var(--vermelho);stroke:#fff}
 .anatomia .ficha{counter-reset:p}.anatomia .ficha dt::before{counter-increment:p;content:counter(p);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:10px;border-radius:50%;background:var(--verde);color:#fff;font-size:13px}
 
-@media(min-width:900px){
+@media(min-width:620px){
 .anatomia{--tora:min(600px,45vw);display:grid;grid-template-columns:minmax(0,1fr) var(--tora) minmax(0,1fr);column-gap:36px;margin-bottom:40px}.anatomia .tronco{grid-area:1/2;margin:0}
 .anatomia .ficha{grid-area:1/1/2/4;height:var(--tora);margin:0;display:grid;grid-template-columns:subgrid;grid-template-rows:repeat(3,1fr);align-items:center;pointer-events:none;counter-reset:none}
 .anatomia .ficha div{grid-column:1;border:0;padding:0;gap:8px;text-align:right;pointer-events:auto}.anatomia .ficha div:nth-child(n+4){grid-column:3;text-align:left}.anatomia .ficha div:nth-child(3n+1){grid-row:1}.anatomia .ficha div:nth-child(3n+2){grid-row:2}.anatomia .ficha div:nth-child(3n){grid-row:3}
 .anatomia .ficha dt{font:700 clamp(24px,2.1vw,32px)/1 var(--titulo);text-transform:uppercase}.anatomia .ficha dt::before{content:none}.anatomia .ficha dd{font-size:clamp(15px,1.2vw,17px);line-height:1.5}
 .linhas-tora .num{display:none}.linhas-tora .de-info circle{fill:#fff}
 }
+@media(min-width:620px) and (max-width:899px){.anatomia{--tora:42vw;column-gap:18px}.anatomia .ficha{height:max(var(--tora),400px)}.anatomia .palco{margin-top:calc((max(var(--tora),400px) - var(--tora))/2)}.anatomia .ficha dt{font-size:22px}.anatomia .ficha dd{font-size:14px;line-height:1.4}.linhas-tora text{font-size:13px}}
+/* No celular, a lista numerada vem logo abaixo da tora; legenda e botão ficam no fim */
+@media(max-width:619px){.anatomia{display:flex;flex-direction:column;margin-bottom:28px}.anatomia .tronco{display:contents}.anatomia .ficha{order:1;margin:0 0 20px}.anatomia figcaption,.anatomia .pausa{order:2;align-self:center;text-align:center}}
 
 /* Modo Raiz: a mesma linguagem do painel */
 .raiz .anel{stroke:#fff;stroke-opacity:.26;stroke-width:1;transition:stroke .6s,stroke-opacity .6s}.raiz .borda{stroke-opacity:.9;stroke-width:2}
