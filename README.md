@@ -47,10 +47,14 @@ Com `rd.id` vazio, vale o formulário próprio: envia um POST (`multipart/form-d
 
 ## Página do mercado
 
-A pasta `mercado` guarda a base da futura LP editorial. Ela usa as fontes e imagens do painel e, por estar no mesmo endereço, vai reconhecer quem já se cadastrou e ler os mesmos `dados.js` e `cambio.js`.
+A LP editorial fica em `mercado`. Usa as fontes, as imagens, os preços (`dados.js`), o câmbio (`cambio.js`) e o GTM do painel.
 
+- `mercado.css`: grade de 12 colunas (`.grade`), blocos modulares (`.bento`), painéis de vidro sobre foto (`.vidro`), profundidade nas fotos (`.px`) e entrada em sequência (`.r`). As cores tiradas das fotos estão no `:root`.
+- `js/painel-lp.js`: preços da abertura e gráfico, lidos dos arquivos do painel. Ao atualizar o painel, a LP acompanha.
+- `js/historia.js` e `js/tronco3d.js`: mapa da história e fatia de tora.
+- Com a preferência de reduzir movimento, nada se anima. Sem JavaScript, o conteúdo editorial continua legível.
+- A página tem `noindex`. Retire essa linha quando a LP for liberada para buscadores.
 - O convite para ela aparece no painel quando os reais são liberados. Texto e link ficam em `mercado`, no `config.js`.
-- Enquanto estiver em preparação, a página tem `noindex`. Retire essa linha quando a LP ficar pronta.
 
 ## Eventos no GTM
 
