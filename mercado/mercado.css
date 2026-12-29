@@ -156,12 +156,13 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 .anatomia{position:relative;margin-bottom:36px}.linhas-tora{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;transition:opacity .8s .3s}.vista .linhas-tora{opacity:1}
 .linhas-tora path{fill:none;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.traco{stroke:var(--verde);stroke-width:.9}.halo{stroke:#fff;stroke-width:2.4;stroke-opacity:.5}
 .fio-t{opacity:var(--vis,1)}.ponto-t{fill:#fff;opacity:.85}.anel-t{fill:#fff;fill-opacity:.08;stroke:#fff;stroke-width:1;stroke-opacity:.45;transform-box:fill-box;transform-origin:center;transition:fill-opacity .3s,stroke-opacity .3s}
-.sim .anel-t{fill-opacity:.28;stroke-opacity:1}.fio-t.sim path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.1,1)}
+.escuro .ponto-t{fill:var(--verde)}.escuro .anel-t{fill:var(--verde);stroke:var(--verde)}.sim .anel-t{fill-opacity:.28;stroke-opacity:1}.fio-t.sim path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.1,1)}
 .viva .ficha{margin:0;pointer-events:none}.viva .ficha div{border:0;padding:0;gap:10px;opacity:0;translate:0 8px;transition:opacity .2s,translate .2s;outline-offset:12px}.viva .ficha .sim{opacity:1;translate:0;transition:opacity .5s .4s,translate .5s .4s cubic-bezier(.2,.7,.2,1)}
 .viva .ficha dt{font:700 clamp(30px,2.9vw,42px)/1 var(--titulo);text-transform:uppercase}.viva .ficha dd{font-size:clamp(16px,1.35vw,19px);line-height:1.5}
 @media(min-width:900px){.viva{--tora:min(660px,50vw);display:grid;grid-template-columns:minmax(0,1fr) var(--tora) minmax(0,1fr);column-gap:28px}.viva .tronco{grid-area:1/2;margin:0;max-width:none}
-.viva .ficha{grid-area:1/1/2/4;height:var(--tora);display:grid;grid-template-columns:subgrid;grid-template-rows:repeat(3,1fr);padding:4vw 0;align-items:center}
-.viva .ficha div{grid-column:1;text-align:right;justify-items:end}.viva .ficha div:nth-child(n+4){grid-column:3;text-align:left;justify-items:start}.viva .ficha div:nth-child(3n+1){grid-row:1}.viva .ficha div:nth-child(3n+2){grid-row:2}.viva .ficha div:nth-child(3n){grid-row:3}}
+.viva .ficha{grid-area:1/1/2/4;height:var(--tora);display:grid;grid-template-columns:subgrid;grid-template-rows:repeat(4,1fr);padding:2vw 0;align-items:center}
+.viva .ficha div{grid-column:1;text-align:right;justify-items:end}.viva .ficha :is(div:nth-child(2),div:nth-child(n+6)){grid-column:3;text-align:left;justify-items:start}
+.viva .ficha :is(div:nth-child(1),div:nth-child(2)){grid-row:1}.viva .ficha :is(div:nth-child(3),div:nth-child(6)){grid-row:2}.viva .ficha :is(div:nth-child(4),div:nth-child(7)){grid-row:3}.viva .ficha :is(div:nth-child(5),div:nth-child(8)){grid-row:4}}
 /* Em telas menores, a informação aparece logo abaixo da peça */
 @media(max-width:899px){.viva{display:flex;flex-direction:column;align-items:center}.viva .tronco{display:contents}.viva .palco{width:min(100%,520px)}.viva .ficha{order:1;display:grid;width:min(100%,440px);margin:14px 0 26px}.viva .ficha div{grid-area:1/1;grid-template-columns:none;align-content:start;justify-items:center;text-align:center}.viva figcaption,.viva .pausa{order:2;text-align:center}}
 
