@@ -131,7 +131,7 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 :root{--lado:40px}.w{padding:0 40px}section{padding:136px 0}.hero{padding:150px 0 48px}
 .hero .sub{grid-column:1/span 5;align-self:end}.precos{grid-column:8/span 5;align-self:end;margin-top:36px;padding:20px 24px}
 .procura h2{grid-column:1/span 6;align-self:end}.procura .vidro{grid-column:8/span 5;padding:32px}
-.grade>h2{grid-column:1/span 10}.grade>h2+p{grid-column:7/span 6;margin-bottom:64px}
+.grade>h2{grid-column:1/span 10}.grade>h2+p{grid-column:1/span 7;margin-bottom:64px}
 .silv{padding-bottom:110px}.quadro{aspect-ratio:16/9;max-height:100svh;width:100%}
 .etapas{column-gap:var(--vao);margin-top:72px}.etapas li{font-size:17px}
 .meio{align-items:center}.materia .tronco{grid-column:1/span 7;margin:0 auto}.materia .dados{grid-column:8/span 5}
