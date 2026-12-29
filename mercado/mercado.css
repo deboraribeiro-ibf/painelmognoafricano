@@ -152,6 +152,11 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 @media(hover:hover){.etapas li:hover::before{transform:scale(1.2)}}
 @media(max-width:359px){.painel .aneis{flex-direction:column;align-items:flex-start}}
 
+/* Modo Raiz: a mesma linguagem do painel */
+.raiz .anel{stroke:#fff;stroke-opacity:.26;stroke-width:1;transition:stroke .6s,stroke-opacity .6s}.raiz .borda{stroke-opacity:.9;stroke-width:2}
+.raiz.ligado .anel{stroke:#d08a5c;stroke-opacity:.75}.raiz.ligado .borda{stroke-opacity:1}.fio{stroke:#d08a5c;stroke-width:2;stroke-linecap:round}.ponta{fill:#d08a5c}
+.evolucao svg.solto{cursor:default}.evolucao svg.dedo{outline:none}@media(min-width:600px){.evolucao .solto .num{font-size:34px}}.evolucao .solto>text{transition:opacity .35s}
+
 /* Desenhos dos blocos */
 .blocos dt{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:26px}.d{width:88px;height:88px;flex:none;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .d .t{stroke-dasharray:1}.d .corre{stroke:var(--vermelho);stroke-width:4;stroke-dasharray:.14 2;stroke-dashoffset:.15}.d .no{fill:currentColor;stroke:none}.d .passa{fill:var(--vermelho);stroke:none;transform:translateX(50px)}.d .cancela{transform-origin:14px 34px;transform:rotate(-62deg)}
