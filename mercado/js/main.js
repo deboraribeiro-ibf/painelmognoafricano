@@ -17,3 +17,11 @@ v.addEventListener("playing",()=>v.classList.add("on"));
 b.addEventListener("click",()=>{parado=!parado;rotulo();tocar()});
 rotulo();b.hidden=false;
 new IntersectionObserver(e=>{visto=e[0].isIntersecting;tocar()},{rootMargin:"100px"}).observe(s)})();
+
+// Botão flutuante no celular: aparece depois da abertura e some onde o mesmo botão já está na tela (painel e fechamento) e sobre a peça 3D, para não cobrir quem está girando.
+(()=>{const b=document.querySelector(".flutua");if(!b||!("IntersectionObserver" in window))return;
+const vistos=new Set(),alvos=[".hero",".materia",".painel",".fim"].map(s=>document.querySelector(s)).filter(Boolean);
+b.hidden=false;
+const o=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vistos.add(e.target):vistos.delete(e.target));b.classList.toggle("ve",vistos.size===0)},{threshold:.12});
+alvos.forEach(a=>o.observe(a));
+})();

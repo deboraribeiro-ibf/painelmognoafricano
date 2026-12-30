@@ -804,6 +804,16 @@ $('ver-reais').addEventListener('click', () => {
 });
 $('fechar').addEventListener('click', () => janela.close());
 janela.addEventListener('click', e => { if (e.target === janela) janela.close(); });
+// Quem chega da página do mercado pelo botão "Ver os preços em reais" (#reais) já encontra o cadastro aberto.
+if (location.hash === '#reais') {
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!livre && !modoApp) {
+    rastrear('painel_reais_vindo_do_mercado');
+    if (rd.id) montarRd();
+    janela.showModal();
+    rastrear('painel_formulario_aberto');
+  }
+}
 
 cadastro.addEventListener('submit', async e => {
   e.preventDefault();
