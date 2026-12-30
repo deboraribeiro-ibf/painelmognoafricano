@@ -124,19 +124,13 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 /* Fechamento */
 .fim{background:var(--copa);color:#fff;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end}.fim .fundo{z-index:-2}.fim::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(8,26,22,.92),rgba(8,26,22,.62) 60%,rgba(8,26,22,.2))}
 .fim .w>img{margin-bottom:36px}.fim h2{color:#fff}.fim p{font-size:clamp(18px,1.5vw,22px);line-height:1.5;margin-bottom:32px;max-width:46ch}
-/* Um só caminho de ação: o mesmo botão, com o mesmo texto e destino, na abertura, depois do mapa, no fim e, no celular, ao alcance do polegar */
-.abre .cta{margin-top:28px}
-.ponte{padding-top:72px;padding-bottom:8px}.ponte p{font:700 clamp(30px,3.4vw,52px)/1.05 var(--titulo);text-transform:uppercase;color:var(--verde);max-width:24ch;margin:0;text-wrap:balance}
-.flutua{position:fixed;z-index:4;left:var(--lado);right:var(--lado);bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 10px 30px -10px rgba(12,55,51,.55);transition:opacity .35s,translate .35s cubic-bezier(.2,.7,.2,1)}
-.flutua:not(.ve){opacity:0;translate:0 16px;pointer-events:none}
-@media(min-width:900px){.flutua{display:none!important}.ponte{padding-top:110px}}
 .progresso{position:fixed;top:0;left:0;width:100%;height:3px;background:var(--lima);transform:scaleX(0);transform-origin:left;z-index:5;pointer-events:none}
 
-@media(max-width:599px){.abre .cta{width:100%}header img{width:132px;height:auto}header a.nav{padding-inline:16px;font-size:14px}.nb a.nav{width:100%}.precos{padding:14px 16px}.precos .lista{column-gap:14px}}
+@media(max-width:599px){header img{width:132px;height:auto}header a.nav{padding-inline:16px;font-size:14px}.nb a.nav{width:100%}.precos{padding:14px 16px}.precos .lista{column-gap:14px}}
 @media(min-width:600px) and (max-width:1099px){.g{grid-template-columns:1fr 1fr}.blocos>div{grid-column:span 6}.modos,.cambio,.aneis,.reais{grid-column:span 6!important}}
 @media(min-width:900px){
 :root{--lado:40px}.w{padding:0 40px}section{padding:136px 0}.hero{padding:150px 0 48px}
-.hero .abre{grid-column:1/span 5;align-self:end}.precos{grid-column:8/span 5;align-self:end;margin-top:36px;padding:20px 24px}
+.hero .sub{grid-column:1/span 5;align-self:end}.precos{grid-column:8/span 5;align-self:end;margin-top:36px;padding:20px 24px}
 .procura h2{grid-column:1/span 6;align-self:end}.procura .vidro{grid-column:8/span 5;padding:32px}
 .grade>h2{grid-column:1/span 10}.grade>h2+p{grid-column:1/span 7;margin-bottom:64px}
 .silv{padding-bottom:110px}.quadro{aspect-ratio:16/9;max-height:100svh;width:100%}
@@ -190,7 +184,7 @@ header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 0}header .w
 @media(prefers-reduced-motion:no-preference){
 @supports(animation-timeline:view()){.px{animation:px linear both;animation-timeline:view()}@keyframes px{from{transform:translateY(-5%) scale(1.12)}to{transform:translateY(5%) scale(1.12)}}}
 @supports(animation-timeline:view()){.quadro{animation:abrir linear both;animation-timeline:view();animation-range:entry 0% cover 45%}@keyframes abrir{from{clip-path:inset(10% 14% round 10px)}to{clip-path:inset(0 0 round 0px)}}}
-.hero h1,.hero .sub,.hero .cta,.precos{animation:sobe .8s cubic-bezier(.2,.7,.2,1) backwards}.hero .sub{animation-delay:.12s}.hero .cta{animation-delay:.2s}.precos{animation-delay:.24s}@keyframes sobe{from{opacity:0;transform:translateY(24px)}}
+.hero h1,.hero .sub,.precos{animation:sobe .8s cubic-bezier(.2,.7,.2,1) backwards}.hero .sub{animation-delay:.12s}.precos{animation-delay:.24s}@keyframes sobe{from{opacity:0;transform:translateY(24px)}}
 .js .r>*,.js .r>.blocos>*{transition:opacity .7s,translate .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--n,0)*90ms)}
 .js .r:not(.on)>*,.js .r:not(.on)>.blocos>*{opacity:0;translate:0 28px}
 .r>:nth-child(2){--n:1}.r>:nth-child(3){--n:2}.r>:nth-child(4){--n:3}.r>:nth-child(5){--n:4}.r>:nth-child(6){--n:5}.r>.blocos>:nth-child(2){--n:1}.r>.blocos>:nth-child(3){--n:2}.r>.blocos>:nth-child(4){--n:3}
